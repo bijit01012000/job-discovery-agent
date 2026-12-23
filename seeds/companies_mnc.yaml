@@ -7,7 +7,6 @@
 # yield, mostly hardware roles, or mostly outside the preferred cities.
 #
 # Not here:
-#   ServiceNow        already tracked (seeds/companies_batch6.yaml)
 #   SAP, Intuit, Dell careers sites this project has no adapter for
 #   PagerDuty, Cribl  live, but no India postings
 #
@@ -28,6 +27,8 @@
 - {name: Sabre,              ats: workday,    token: "sabre|wd1|SabreJobs",                      category: product, priority: 2}   # cities=23 pass=6
 - {name: CrowdStrike,        ats: workday,    token: "crowdstrike|wd5|crowdstrikecareers",       category: product, priority: 2}   # cities=15 pass=4
 - {name: athenahealth,       ats: workday,    token: "athenahealth|wd1|External",                category: product, priority: 2}   # cities=12 pass=3
+- {name: ServiceNow,         ats: jobsxml,    token: careers.servicenow.com,                     category: product, priority: 2}   # india=83; left SmartRecruiters
+- {name: Apollo.io,          ats: ashby,      token: apollo,                                     category: product, priority: 2}   # cities=4 pass=2; left Greenhouse
 - {name: Tekion,             ats: ashby,      token: tekion,                                     category: product, priority: 2}   # cities=19 pass=3
 
 - {name: Intel,              ats: workday,    token: "intel|wd1|External",                       category: product, priority: 3}   # cities=83 pass=57; mostly hardware

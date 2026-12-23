@@ -355,6 +355,32 @@ def test_parse_token_rejects_a_malformed_token():
             raise AssertionError(f"accepted {bad!r}")
 
 
+
+def test_rate_limiting_is_transient():
+    """Five permanent failures retire a board; a 429 must not be one of them."""
+    import ingest.adapters.workday as wd
+    from ingest.models import BoardFetchError
+
+    class Limited:
+        status_code = 429
+        headers = {}
+
+    class Session:
+        def post(self, *a, **k):
+            return Limited()
+
+    real = wd.session
+    wd.session = lambda: Session()
+    try:
+        wd.WorkdayAdapter()._post("https://x.invalid/jobs", {})
+    except BoardFetchError as exc:
+        assert exc.transient, exc
+    else:
+        raise AssertionError("a 429 was accepted")
+    finally:
+        wd.session = real
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(globals().items()):

@@ -37,6 +37,10 @@ def get_json(url: str, timeout: int = 20):
         raise BoardFetchError(f"{type(exc).__name__}: {exc}", transient=True) from exc
     if resp.status_code == 404:
         raise BoardFetchError("board not found (404) — token may have changed")
+    if resp.status_code == 429:
+        # Rate limited: the board is fine, so this must never count towards
+        # retiring it. Seen on every wd1/wd5 Workday tenant at once 2026-12-24.
+        raise BoardFetchError("http 429 (rate limited)", transient=True)
     if resp.status_code >= 500:
         raise BoardFetchError(f"http {resp.status_code}", transient=True)
     if resp.status_code != 200:

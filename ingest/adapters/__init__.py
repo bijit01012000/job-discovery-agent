@@ -8,6 +8,7 @@ from .atlassian import AtlassianAdapter
 from .avature import AvatureAdapter
 from .gem import GemAdapter
 from .greenhouse import GreenhouseAdapter
+from .jobsxml import JobsXmlAdapter
 from .lever import LeverAdapter
 from .oracle import OracleAdapter
 from .smartrecruiters import SmartRecruitersAdapter
@@ -27,6 +28,7 @@ ADAPTERS: dict[str, ATSAdapter] = {
     "atlassian": AtlassianAdapter(),
     "avature": AvatureAdapter(),
     "socgen": SocGenAdapter(),
+    "jobsxml": JobsXmlAdapter(),
 }
 
 

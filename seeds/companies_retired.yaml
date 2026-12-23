@@ -11,6 +11,10 @@
 # added as a new row, and these rows keep the history of what was tried.
 
 dead_token:          # the board answers with zero postings at all
+  # 2026-12-24: 404, new address not found
+  - {name: Abnormal Security, ats: greenhouse, token: abnormalsecurity}
+  - {name: Coursera, ats: greenhouse, token: coursera}
+  - {name: Thoughtworks, ats: greenhouse, token: thoughtworks, note: "ashby/thoughtworks: 45 postings, 1 in India; consultancy"}
   - {name: Freshworks, ats: lever, token: freshworks,
      note: "moved to SmartRecruiters (company id Freshworks, 37 India postings); re-added there"}
   - {name: Plivo, ats: lever, token: plivo}
@@ -35,6 +39,10 @@ no_india_headcount:  # right company, live board, never an India posting
   - {name: Dialpad, ats: greenhouse, token: dialpad, note: "12 postings: US, Philippines, Japan; no India role in 3 weeks"}
 
 moved:               # the employer left this board; the replacement is in batch 7
+  # 2026-12-24; replacements in seeds/companies_mnc.yaml
+  - {name: ServiceNow, ats: smartrecruiters, token: ServiceNow,
+     note: "answers 200 with 1 posting, none in India; careers.servicenow.com has its own XML feed"}
+  - {name: Apollo.io, ats: greenhouse, token: apolloio, note: "404; apollo.io/careers links jobs.ashbyhq.com/apollo"}
   - {name: Postman, ats: greenhouse, token: postman,
      note: "2026-10-16: careers page now links postman.wd108.myworkdayjobs.com/careers (Workday)"}
   - {name: Chronosphere, ats: ashby, token: chronospherejobs,

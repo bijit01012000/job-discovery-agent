@@ -11,6 +11,11 @@
   token: amplitude
   category: product
   priority: 3
+- name: Apollo.io
+  ats: ashby
+  token: apollo
+  category: product
+  priority: 2
 - name: Astronomer
   ats: ashby
   token: astronomer
@@ -106,6 +111,11 @@
   token: spotdraft
   category: product
   priority: 2
+- name: Tekion
+  ats: ashby
+  token: tekion
+  category: product
+  priority: 2
 - name: Temporal
   ats: ashby
   token: temporal
@@ -131,11 +141,6 @@
   token: promptql
   category: product
   priority: 2
-- name: Abnormal Security
-  ats: greenhouse
-  token: abnormalsecurity
-  category: security
-  priority: 2
 - name: Airbnb
   ats: greenhouse
   token: airbnb
@@ -145,11 +150,6 @@
   ats: greenhouse
   token: anthropic
   category: ai
-  priority: 3
-- name: Apollo.io
-  ats: greenhouse
-  token: apolloio
-  category: product
   priority: 3
 - name: Aviatrix
   ats: greenhouse
@@ -166,6 +166,11 @@
   token: bloomreach
   category: product
   priority: 3
+- name: Celonis
+  ats: greenhouse
+  token: celonis
+  category: product
+  priority: 2
 - name: Chainguard
   ats: greenhouse
   token: chainguard
@@ -196,11 +201,6 @@
   token: couchbaseinc
   category: data
   priority: 2
-- name: Coursera
-  ats: greenhouse
-  token: coursera
-  category: edtech
-  priority: 3
 - name: Cresta
   ats: greenhouse
   token: cresta
@@ -386,6 +386,11 @@
   token: salesloft
   category: product
   priority: 3
+- name: Samsara
+  ats: greenhouse
+  token: samsara
+  category: product
+  priority: 3
 - name: Scale AI
   ats: greenhouse
   token: scaleai
@@ -426,11 +431,6 @@
   token: sumologic
   category: observability
   priority: 2
-- name: Thoughtworks
-  ats: greenhouse
-  token: thoughtworks
-  category: services
-  priority: 3
 - name: Together AI
   ats: greenhouse
   token: togetherai
@@ -486,6 +486,11 @@
   token: zscaler
   category: security
   priority: 1
+- name: ServiceNow
+  ats: jobsxml
+  token: careers.servicenow.com
+  category: product
+  priority: 2
 - name: CRED
   ats: lever
   token: cred
@@ -566,11 +571,6 @@
   token: PHONEPELIMITED
   category: fintech
   priority: 2
-- name: ServiceNow
-  ats: smartrecruiters
-  token: ServiceNow
-  category: product
-  priority: 2
 - name: Swiggy
   ats: smartrecruiters
   token: Swiggy
@@ -591,26 +591,101 @@
   token: adobe|wd5|external_experienced
   category: gcc
   priority: 2
+- name: Analog Devices
+  ats: workday
+  token: analogdevices|wd1|External
+  category: product
+  priority: 3
+- name: athenahealth
+  ats: workday
+  token: athenahealth|wd1|External
+  category: product
+  priority: 2
+- name: Autodesk
+  ats: workday
+  token: autodesk|wd1|Ext
+  category: product
+  priority: 3
+- name: Broadcom
+  ats: workday
+  token: broadcom|wd1|External_Career
+  category: product
+  priority: 3
 - name: BrowserStack
   ats: workday
   token: browserstack|wd3|External
   category: product
   priority: 2
+- name: Cadence
+  ats: workday
+  token: cadence|wd1|External_Careers
+  category: product
+  priority: 3
 - name: Cisco
   ats: workday
   token: cisco|wd5|cisco_Careers
   category: gcc
+  priority: 2
+- name: CrowdStrike
+  ats: workday
+  token: crowdstrike|wd5|crowdstrikecareers
+  category: product
+  priority: 2
+- name: eBay
+  ats: workday
+  token: ebay|wd5|apply
+  category: product
+  priority: 2
+- name: Expedia
+  ats: workday
+  token: expedia|wd108|search
+  category: product
+  priority: 3
+- name: F5
+  ats: workday
+  token: ffive|wd5|f5jobs
+  category: product
+  priority: 2
+- name: Guidewire
+  ats: workday
+  token: guidewire|wd5|external
+  category: product
   priority: 2
 - name: Hewlett Packard Enterprise
   ats: workday
   token: hpe|wd5|Jobsathpe
   category: gcc
   priority: 2
+- name: Intel
+  ats: workday
+  token: intel|wd1|External
+  category: product
+  priority: 3
+- name: LSEG
+  ats: workday
+  token: lseg|wd3|Careers
+  category: gcc
+  priority: 2
+- name: Mastercard
+  ats: workday
+  token: mastercard|wd1|CorporateCareers
+  category: product
+  priority: 3
 - name: Micron
   ats: workday
   token: micron|wd1|External
   category: gcc
   priority: 1
+- name: Motorola Solutions
+  ats: workday
+  token: motorolasolutions|wd5|Careers
+  category: product
+  priority: 2
+- name: NVIDIA
+  ats: workday
+  token: nvidia|wd5|NVIDIAExternalCareerSite
+  category: product
+  priority: 2
 - name: Palo Alto Networks
   ats: workday
   token: paloaltonetworks|wd5|panwexternalcareers
@@ -621,10 +696,40 @@
   token: paypal|wd1|jobs
   category: gcc
   priority: 2
+- name: Philips
+  ats: workday
+  token: philips|wd3|jobs-and-careers
+  category: gcc
+  priority: 3
 - name: Postman
   ats: workday
   token: postman|wd108|careers
   category: product
+  priority: 2
+- name: RELX (LexisNexis)
+  ats: workday
+  token: relx|wd3|relx
+  category: product
+  priority: 3
+- name: S&P Global
+  ats: workday
+  token: spgi|wd5|SPGI_Careers
+  category: gcc
+  priority: 2
+- name: Sabre
+  ats: workday
+  token: sabre|wd1|SabreJobs
+  category: product
+  priority: 2
+- name: Salesforce
+  ats: workday
+  token: salesforce|wd12|External_Career_Site
+  category: product
+  priority: 2
+- name: Samsung R&D
+  ats: workday
+  token: sec|wd3|Samsung_Careers
+  category: gcc
   priority: 2
 - name: Sprinklr
   ats: workday
@@ -636,8 +741,23 @@
   token: target|wd5|targetCareers
   category: gcc
   priority: 2
+- name: Thomson Reuters
+  ats: workday
+  token: thomsonreuters|wd5|External_Career_Site
+  category: product
+  priority: 2
 - name: Visa
   ats: workday
   token: visa|wd5|Visa
   category: gcc
   priority: 2
+- name: Walmart Global Tech
+  ats: workday
+  token: walmart|wd504|WalmartExternal
+  category: gcc
+  priority: 2
+- name: Workday
+  ats: workday
+  token: workday|wd5|Workday
+  category: product
+  priority: 3

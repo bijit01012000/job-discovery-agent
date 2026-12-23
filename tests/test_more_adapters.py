@@ -148,6 +148,32 @@ def test_greenhouse_reads_india_from_offices_when_location_is_a_work_mode():
     assert locs == {"1": "Hybrid · Remote India", "2": "Hybrid", "3": "Bengaluru, India"}, locs
 
 
+
+def test_jobsxml_keeps_india_rows_and_refuses_an_empty_feed():
+    import ingest.adapters.jobsxml as jx
+    row = ("<job><title><![CDATA[Sr Software Engineer]]></title>"
+           "<date>Tue, 22 Dec 2026 00:00:00 GMT</date><requisitionid>{id}</requisitionid>"
+           "<url>https://c/jobs/{id}/</url><city>{city}</city><state></state>"
+           "<country>{country}</country><description><![CDATA[<p>Build &amp; run</p>]]></description></job>")
+    feed = ("<source>" + row.format(id="JBR1", city="Hyderabad", country="India")
+            + row.format(id="JBR2", city="Tokyo", country="Japan") + "</source>")
+    real = jx._get
+    try:
+        jx._get = lambda url: feed.encode()
+        [j] = jx.JobsXmlAdapter().fetch("careers.example.com")
+        assert (j.ats_job_id, j.location) == ("JBR1", "Hyderabad, India"), j
+        assert j.description == "Build & run" and j.posted_at_precision == "date"
+        assert j.posted_at.isoformat() == "2026-12-22T00:00:00+00:00"
+        jx._get = lambda url: b"<source></source>"
+        try:
+            jx.JobsXmlAdapter().fetch("careers.example.com")
+        except BoardFetchError:
+            return
+        raise AssertionError("an empty feed was accepted as zero jobs")
+    finally:
+        jx._get = real
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(globals().items()):

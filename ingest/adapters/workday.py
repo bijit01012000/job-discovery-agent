@@ -99,6 +99,10 @@ class WorkdayAdapter:
             raise BoardFetchError("site name wrong for this tenant (404)")
         if resp.status_code == 422:
             raise BoardFetchError("tenant not on this wd host (422)")
+        if resp.status_code == 429:
+            # Rate limited: the board is fine, so this must never count towards
+            # retiring it. Seen on every wd1/wd5 Workday tenant at once 2026-12-24.
+            raise BoardFetchError("http 429 (rate limited)", transient=True)
         if resp.status_code >= 500:
             raise BoardFetchError(f"http {resp.status_code}", transient=True)
         if resp.status_code != 200:

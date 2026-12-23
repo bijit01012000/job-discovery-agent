@@ -51,3 +51,8 @@
   company: Target
   token: "target|wd5|targetCareers"
   min_postings: 12         # 39 on 2026-10-15 (India facet, applied server-side)
+
+- ats: jobsxml
+  company: ServiceNow
+  token: "careers.servicenow.com"
+  min_postings: 30         # 83 (India only) on 2026-12-24

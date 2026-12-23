@@ -45,9 +45,10 @@ pattern: synthetic examples always look fine, and real JDs are where
 ## Supabase setup (required before ingestion writes anything)
 
 1. Create a free project at supabase.com — no card required.
-2. SQL Editor → paste `db/migrations/0001_init.sql` → Run.
-3. Settings → API → copy the Project URL and the **service_role** key.
-4. Put both in `.env` locally, and add them as GitHub Actions repository secrets
+2. Put `SUPABASE_URL` and `SUPABASE_DB_PASSWORD` in `.env`, `pip install psycopg2-binary`,
+   then `python scripts/apply_migrations.py` to apply every file in `db/migrations/`.
+3. Settings → API Keys → copy the **secret** (or legacy service_role) key.
+4. Put it in `.env` as `SUPABASE_SERVICE_KEY`, and add it and the URL as GitHub Actions repository secrets
    named `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`.
 
 The service-role key bypasses row-level security. It is server-side only: it
@@ -57,7 +58,7 @@ bundle. All browser reads and writes go through `/api/*` route handlers.
 Then:
 
 ```bash
-python scripts/verify_boards.py --write-db   # populate `companies`
+python scripts/load_roster.py seeds/companies.verified.yaml   # populate `companies`
 python -m ingest.run                         # first real ingestion run
 ```
 
