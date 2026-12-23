@@ -1,0 +1,47 @@
+name: retention
+
+# Nightly cleanup (db/migrations/0028 via scripts/prune.py; windows in
+# config/settings.yaml:retention). It used to be the last step of the nightly
+# backup. This deployment keeps no backups, so what it removes is gone for
+# good. Applications, outcome emails, referral asks and warm tags are never
+# deleted, and removed postings keep their identity in seen_jobs so they never
+# ping again. Then the dashboard snapshot is recomputed.
+
+on:
+  schedule:
+    # 20:41 UTC = 02:11 IST, off the hour, clear of the Workday window.
+    - cron: "41 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retention
+  cancel-in-progress: false
+
+jobs:
+  retention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Prune, then refresh the snapshot
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_KEY" ]; then
+            echo "::warning::Supabase secrets not set; nothing pruned"
+            exit 0
+          fi
+          python scripts/prune.py
+          python scripts/refresh_snapshot.py

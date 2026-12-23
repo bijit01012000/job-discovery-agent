@@ -73,11 +73,12 @@ def test_compensation_is_stripped_from_the_prompt():
 
 
 def test_prompt_still_contains_the_calibration_rules():
-    require_profile()
+    # Rule names are free-form, so they are read from the profile.
+    rules = require_profile().get("scoring_rules", {})
+    assert rules, "profile has no scoring_rules block"
     prompt = build_system_prompt()
-    assert "EXPERIENCE HANDLING" in prompt
-    assert "DOMAIN PENALTY" in prompt          # telecom exit
-    assert "TELECOM EXPERIENCE IS NOT A PREFERENCE" in prompt
+    for key, value in rules.items():
+        assert f"- {key.replace('_', ' ').upper()}: {str(value).strip()}" in prompt, key
     assert "{CANDIDATE_FACTS}" not in prompt and "{{" not in prompt
 
 

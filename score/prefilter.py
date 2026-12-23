@@ -7,11 +7,11 @@ be calibrated against real postings without a database or an API key:
     python -m score.prefilter --live          # run against live boards
     python -m score.prefilter --live --show-passes
 
-Calibration bias: the operator has ~1.3 years experience and explicitly prefers
-volume over missed opportunities. The sub-2-year filter is the thing this whole
-system exists to test, so this stage must not enforce it more strictly than
-employers do. It rejects only what is *unambiguously* out of range — a stated
-minimum above 4 years, or a title that is plainly senior. Anything uncertain is
+Calibration bias: the operator has ~3.4 years experience and explicitly prefers
+volume over missed opportunities, so this stage must not enforce experience more
+strictly than employers do. It rejects only what is *unambiguously* out of range
+— a stated minimum above max_experience_years (config/settings.yaml), or a title
+above senior engineer (staff, principal, lead, manager, architect, director). Anything uncertain is
 passed through and priced by the LLM.
 """
 
@@ -24,8 +24,9 @@ from dataclasses import dataclass
 
 # Word boundaries everywhere. Bare "ai"/"ml" as substrings would match "email",
 # "retail", "html"; bare "lead" would match "leadership".
+# "Senior", "Sr" and SDE 2/3 are in range and deliberately absent.
 SENIOR_TITLE = re.compile(
-    r"\b(?:staff|principal|senior|sr\.?|lead|leader|manager|director|"
+    r"\b(?:staff|principal|lead|leader|manager|director|"
     r"head\s+of|architect|intern|interns|internship|vp|vice\s+president|"
     r"president|chief|fellow|distinguished)\b",
     re.I,
@@ -192,7 +193,7 @@ def check_title(title: str) -> str | None:
     # MTS is handled before the function and seniority checks: the bare title
     # contains no engineering noun to match on, and its "staff" would otherwise
     # trip the seniority rule. Only the phrase itself is exempt, so a genuine
-    # "Senior Member of Technical Staff" is still rejected on the remainder.
+    # "Principal Member of Technical Staff" is still rejected on the remainder.
     if MTS.search(title):
         match = SENIOR_TITLE.search(MTS.sub(" ", title))
         return f"title_seniority:{match.group(0).lower().strip()}" if match else None

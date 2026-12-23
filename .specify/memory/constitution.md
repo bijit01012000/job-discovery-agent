@@ -13,7 +13,7 @@ Sync Impact Report
 ## Core Principles
 
 ### I. Operator Decides
-The agent finds, scores and notifies; Harsh applies. Nothing submits an application,
+The agent finds, scores and notifies; Bijit applies. Nothing submits an application,
 form or message on his behalf, in any channel. Features MAY prepare material (drafts,
 links, copyable answers); a human action MUST be the step that sends it.
 Rationale: an unwanted application to a target company cannot be taken back.
@@ -53,7 +53,7 @@ data is never placed in URLs or query strings beyond the dashboard's secret path
 Rationale: everything pushed is world-readable and permanent.
 
 ### VII. Answers, Not Internals
-Main screens answer questions Harsh would ask, in his words ("what's in progress", "what's
+Main screens answer questions Bijit would ask, in his words ("what's in progress", "what's
 new for me", "is it running"). System internals (YAML keys, scripts, provider names,
 table names) belong only on the Health page. Phone-first: readable at 375 px, light and
 dark themes following the system setting with a manual override, one accent colour.
@@ -61,14 +61,14 @@ Rationale: the dashboard is opened from a phone notification, in seconds, not st
 
 ## Operating Constraints
 
-- Location: Bengaluru (Bangalore, BLR, KA) and remote-India only, applied at Layer 2
+- Location: Bengaluru first, plus Mumbai, Hyderabad and remote-India, applied at Layer 2
   (`job_scores.location_ok`); Layer 1 stays India-wide.
 - Notifications: one email per run plus one ntfy push per job; a job is never pinged
   twice, including after its row is deleted by retention.
 - Dashboard budgets: first load < 1.5 s on 4G, navigation < 300 ms, client JS < 200 KB,
   no chart libraries (inline SVG only), no `count=exact` on large tables, independent
   queries run in parallel.
-- Retention runs nightly after the encrypted backup. Applications, application_events,
+- Retention runs nightly; there are no backups. Applications, application_events,
   referral_asks and warm tags are never deleted.
 - Database stays under 50% of the free-tier size; daily egress under 20% of the monthly
   quota divided by 30.
@@ -81,8 +81,8 @@ Rationale: the dashboard is opened from a phone notification, in seconds, not st
   dashboard changes MUST pass `next build`. Every bug fix adds a test with the real input
   that broke.
 - Database changes are numbered migrations in `db/migrations/`, idempotent, applied to
-  the live database only after review, and backed by that night's backup.
-- UI revamps start with a static mockup that Harsh approves before building.
+  the live database only after review. There are no backups to fall back on.
+- UI revamps start with a static mockup that Bijit approves before building.
 - Work lands on `main` in small commits whose messages explain why.
 
 ## Governance

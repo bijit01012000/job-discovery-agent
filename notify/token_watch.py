@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 import requests
 
-REPO = "harsh-m-10/job-discovery-agent"
+REPO = "bijit01012000/job-discovery-agent"
 EXPIRY_HEADER = "github-authentication-token-expiration"
 WARN_DAYS = (14, 3)          # first warning, then the urgent one
 TIMEOUT_S = 15

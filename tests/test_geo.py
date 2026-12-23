@@ -152,16 +152,26 @@ def test_a_missing_config_falls_back_rather_than_matching_nothing():
     assert names_india("Lucknow"), "cache was not restored to the real config"
 
 
-def test_the_operators_city_bengaluru_and_bangalore_are_one_place():
+def test_the_operators_cities_and_their_spellings_match():
     from common.geo import in_preferred_location as ok
     assert ok("Bengaluru, Karnataka, India") and ok("Bangalore") and ok("BLR")
     assert ok("KA, India"), "how Indeed writes Bengaluru"
     assert ok("Bangalore, India, New Delhi, India, Mumbai, India"), "multi-city that includes it"
-    assert not ok("Pune, Maharashtra") and not ok("Hyderabad") and not ok("Gurugram")
+    for loc in ("Mumbai, Maharashtra, India", "Navi Mumbai", "Bombay", "Hyderabad",
+                "Telangana, India"):
+        assert ok(loc), loc
+    for loc in ("Pune, Maharashtra", "Maharashtra, India", "Gurugram", "Chennai"):
+        assert not ok(loc), loc
     assert not ok("Kalyan, Maharashtra"), "whole words only"
     assert ok("Remote, India"), "remote in India can be done from Bengaluru"
     assert not ok("Remote"), "remote with no India is Remote-US"
     assert ok("", "Our office in Bangalore") and not ok("", "Our office in Pune")
+
+
+
+def test_preferred_fallback_agrees_with_settings():
+    words, remote = geo._load_preferred()
+    assert set(words) == set(geo.FALLBACK_PREFERRED) and remote
 
 
 if __name__ == "__main__":

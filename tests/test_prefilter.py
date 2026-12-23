@@ -42,6 +42,13 @@ def test_target_sde_titles_pass():
         "Member of Technical Staff (Test Engineering)",
         "GenAI Engineer",
         "Platform Engineer (Observability)",
+        "Senior Software Engineer - Observability",
+        "Sr. Backend Engineer",
+        "Sr Software Engineer",
+        "SDE 2",
+        "SDE 3",
+        "SDE III",
+        "Senior Member of Technical Staff",
     ]:
         assert passes(title), f"false reject: {title}"
 
@@ -52,7 +59,8 @@ def test_member_of_technical_staff_survives_the_staff_rule():
     assert passes("Member of Technical Staff")
     assert check_title("Staff Software Engineer") is not None
     # ...but the exemption covers only the phrase itself.
-    assert not passes("Senior Member of Technical Staff")
+    assert passes("Senior Member of Technical Staff")
+    assert not passes("Lead Member of Technical Staff")
     assert not passes("Principal Member of Technical Staff")
 
 
@@ -67,7 +75,9 @@ def test_engineering_role_in_a_business_domain_survives():
 # --- titles that must be rejected ---------------------------------------
 
 def test_seniority_rejected():
-    for title in ["Senior Software Engineer - Observability",
+    for title in ["Senior Staff Software Engineer",
+                  "Senior Engineering Manager",
+                  "Senior Lead Engineer",
                   "Staff Software Engineer - Ingestion",
                   "Principal Software Engineer",
                   "Lead Site Reliability Engineer",

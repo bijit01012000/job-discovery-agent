@@ -12,7 +12,7 @@
 
 ### User Story 1 - Open the dashboard from a ping and see it at once (Priority: P1)
 
-Harsh taps an ntfy push or a match email on his phone. Today the dashboard takes about
+Bijit taps an ntfy push or a match email on his phone. Today the dashboard takes about
 20 seconds to appear, long enough that he gives up or applies blind. He needs the page
 up before he has finished reading the notification.
 
@@ -24,7 +24,7 @@ up before he has finished reading the notification.
 
 **Acceptance Scenarios**:
 
-1. **Given** a cold phone browser on 4G, **When** Harsh opens the dashboard link from a
+1. **Given** a cold phone browser on 4G, **When** Bijit opens the dashboard link from a
    ping, **Then** the page with its headline numbers and job list is readable within
    1.5 s.
 2. **Given** the dashboard is open, **When** he switches tabs, **Then** the new view
@@ -36,7 +36,7 @@ up before he has finished reading the notification.
 
 ### User Story 2 - Know where the time goes (Priority: P1)
 
-Before anything is changed, Harsh gets a report of how long each dashboard data request
+Before anything is changed, Bijit gets a report of how long each dashboard data request
 takes and the total per page, and the same report after the changes.
 
 **Why this priority**: Constitution Principle V: measure before changing. Without it the
@@ -58,7 +58,7 @@ network panel and from the server log; compare the baseline and after reports.
 
 The database keeps what matters forever (applications, outcome emails, referral asks,
 warm tags) and sheds the rest on fixed windows, so it stays small and fast. A posting
-removed by cleanup that later reappears on its board never pings Harsh a second time.
+removed by cleanup that later reappears on its board never pings Bijit a second time.
 
 **Why this priority**: Storage grew from 53 MB to 86 MB in three weeks; large tables are a
 cause of slow pages. A repeat ping for a job already seen erodes trust in every ping.
@@ -69,14 +69,14 @@ ingestion and confirm no ping.
 
 **Acceptance Scenarios**:
 
-1. **Given** a posting first seen more than 30 days ago that Harsh did not apply to,
+1. **Given** a posting first seen more than 30 days ago that Bijit did not apply to,
    **When** the nightly cleanup runs, **Then** its description and raw payload are removed.
 2. **Given** a posting rejected by the rules prefilter more than 30 days ago, **When** the
    cleanup runs, **Then** it is deleted and its identity is kept in the seen record.
 3. **Given** a posting closed, or never acted on, for more than 90 days, **When** the
    cleanup runs, **Then** it is deleted and its identity is kept in the seen record.
 4. **Given** a posting whose identity is in the seen record, **When** its board lists it
-   again, **Then** it is not stored as new and Harsh is not pinged.
+   again, **Then** it is not stored as new and Bijit is not pinged.
 5. **Given** any application, outcome email, referral ask or warm tag, **When** the cleanup
    runs, **Then** it is untouched, and so is the posting it refers to (minus description
    after 30 days only when not applied).

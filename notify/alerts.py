@@ -184,6 +184,6 @@ def check_pipeline_dry(hours: int = DRY_THRESHOLD_HOURS) -> bool:
         "inactivity — keepalive.yml exists to prevent this)\n"
         "  2. Supabase credentials expired or the project was paused\n"
         "  3. Every board token rotted at once (unlikely)\n\n"
-        "Check: https://github.com/harsh-m-10/automatedJobBoard/actions\n",
+        "Check: https://github.com/bijit01012000/job-discovery-agent/actions\n",
     )
     return True

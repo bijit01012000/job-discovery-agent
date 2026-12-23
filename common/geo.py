@@ -139,14 +139,15 @@ def _reset_cache_for_tests() -> None:
     india_pattern.cache_clear()
     _preferred.cache_clear()
 
-# --- the operator's city (Layer 2 preference; decided 2026-10-16) -------------
+# --- the operator's cities (Layer 2 preference; decided 2026-10-16) -------------
 #
 # is_india_relevant stays the Layer 1 gate: the public board is India-wide.
-# Which city the operator will actually work in is a preference, applied only
+# Which cities the operator will actually work in is a preference, applied only
 # by the scoring and delivery layers (score/run.py, notify/, the dashboard via
 # job_scores.location_ok). Settings: config/settings.yaml:preferred_location.
 
-FALLBACK_PREFERRED = ("bengaluru", "bangalore", "blr", "karnataka", "ka")
+FALLBACK_PREFERRED = ("bengaluru", "bangalore", "blr", "karnataka", "ka",
+                      "mumbai", "bombay", "hyderabad", "telangana")
 
 
 def _load_preferred() -> tuple[tuple[str, ...], bool]:
@@ -168,9 +169,9 @@ def _preferred() -> tuple[re.Pattern[str], bool]:
 
 
 def in_preferred_location(location: str | None, description: str = "") -> bool:
-    """True if a posting can be worked from the operator's city.
+    """True if a posting can be worked from one of the operator's cities.
 
-    The city named anywhere in the location string counts, so a multi-city
+    A city named anywhere in the location string counts, so a multi-city
     Workday posting that lists Bangalore among five passes. "KA, India" is how
     Indeed writes Bengaluru. Remote-in-India passes when include_remote_india
     is on, since it can be done from Bengaluru. With no location string the

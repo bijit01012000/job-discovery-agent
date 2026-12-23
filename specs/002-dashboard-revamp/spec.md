@@ -6,13 +6,13 @@
 
 **Status**: Approved 2026-11-05 (mockup approved; Q1 answered)
 
-**Input**: User description: "D. UI REVAMP (after A and C; phone-first, since pings open it on the phone). Principle: every number answers a question Harsh would actually ask, in his words. No system internals on the main screens, no instructions to edit YAML or run scripts. TODAY (in progress, new for you, this week, health dot), JOBS (Bengaluru + target families, filter chips, collapsed Older section, cards with actions), PIPELINE (stages with one-tap change, conversion at the bottom), PEOPLE (contacts, warm toggle, asks), HEALTH (ops strip, boards and review). Clean, light/dark following the system setting, one accent colour, readable at 375px. Show a static mockup of TODAY and JOBS first and wait for OK." Follow-up: "do keep light and dark options."
+**Input**: User description: "D. UI REVAMP (after A and C; phone-first, since pings open it on the phone). Principle: every number answers a question Bijit would actually ask, in his words. No system internals on the main screens, no instructions to edit YAML or run scripts. TODAY (in progress, new for you, this week, health dot), JOBS (Bengaluru + target families, filter chips, collapsed Older section, cards with actions), PIPELINE (stages with one-tap change, conversion at the bottom), PEOPLE (contacts, warm toggle, asks), HEALTH (ops strip, boards and review). Clean, light/dark following the system setting, one accent colour, readable at 375px. Show a static mockup of TODAY and JOBS first and wait for OK." Follow-up: "do keep light and dark options."
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - TODAY: what needs me right now (Priority: P1)
 
-Harsh opens the dashboard (usually from a ping) and the first screen tells him, top to
+Bijit opens the dashboard (usually from a ping) and the first screen tells him, top to
 bottom: the processes in flight and their next step (e.g. Visa round 2, Bureau next round,
 Razorpay form), how many new matches arrived since his last visit and what they are, this
 week's plain numbers (applied, responses, referral asks sent), and one dot saying whether
@@ -62,7 +62,7 @@ chip and check the list; act on a card.
    Indeed jobs show and the chip reads as selected.
 3. **Given** jobs posted 2 and 9 days ago, **When** JOBS opens, **Then** the 2-day job is in
    the main list and the 9-day job is inside a collapsed "Older (n)" section.
-4. **Given** a card, **When** Harsh taps Skip, **Then** he picks a reason from a short list
+4. **Given** a card, **When** Bijit taps Skip, **Then** he picks a reason from a short list
    (or types one) and the card leaves the list.
 5. **Given** a card with a warm contact at that company, **When** he taps Ask referral,
    **Then** a ready-to-send message and the contact's profile link are shown; nothing is
@@ -130,7 +130,7 @@ from the health dot or as a badge.
   This week, Health dot.
 - **FR-002**: "In progress" MUST list every application at screen, assessment or interview
   stage with company, role, stage, next step and date; next step and date MUST be
-  editable by Harsh and pre-filled from outcome emails where possible.
+  editable by Bijit and pre-filled from outcome emails where possible.
 - **FR-003**: "New for you" MUST count and list core and secondary matches first seen
   since the previous visit from this device.
 - **FR-004**: "This week" MUST show applied, responses and referral asks sent as plain
@@ -154,10 +154,10 @@ from the health dot or as a badge.
   no file names, settings keys, scripts, table or provider names.
 - **FR-012**: Every screen MUST be readable at 375 px wide without horizontal scrolling.
 - **FR-013**: The dashboard MUST offer light and dark themes, follow the system setting by
-  default, and let Harsh override it per device (light / dark / system).
+  default, and let Bijit override it per device (light / dark / system).
 - **FR-014**: One accent colour across the interface; generous spacing.
 - **FR-015**: A static mockup of TODAY and JOBS (both themes, 375 px) MUST be approved by
-  Harsh before any of this feature is built.
+  Bijit before any of this feature is built.
 - **FR-016**: Target families: CORE = backend, GenAI, ML (including data science);
   SECONDARY = platform, data engineering, full-stack. Other families (security, other) are
   hidden by default and reachable through the family chips.
@@ -174,7 +174,7 @@ from the health dot or as a badge.
 
 ### Measurable Outcomes
 
-- **SC-001**: From tapping a ping, Harsh can see whether the job is new and act on it
+- **SC-001**: From tapping a ping, Bijit can see whether the job is new and act on it
   (Apply, Skip, Ask) within 10 seconds.
 - **SC-002**: Every live process and its next step is visible on the first screen without
   scrolling past anything else.

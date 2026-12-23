@@ -1,0 +1,43 @@
+# seeds/companies_mnc.yaml -- product MNCs hiring in Bengaluru, Hyderabad and
+# Mumbai, added 2026-12-24.
+#
+# Every board was fetched with its real adapter that day. "cities" = postings
+# in the preferred cities (common/geo.py); "pass" = those that also survive the
+# prefilter at max_experience_years 5. Priority 2 is hourly, 3 is daily: low
+# yield, mostly hardware roles, or mostly outside the preferred cities.
+#
+# Not here:
+#   ServiceNow        already tracked (seeds/companies_batch6.yaml)
+#   SAP, Intuit, Dell careers sites this project has no adapter for
+#   PagerDuty, Cribl  live, but no India postings
+#
+# Walmart is on wd504, which scripts/find_workday.py does not try.
+
+- {name: NVIDIA,             ats: workday,    token: "nvidia|wd5|NVIDIAExternalCareerSite",      category: product, priority: 2}   # cities=190 pass=116
+- {name: Walmart Global Tech, ats: workday,   token: "walmart|wd504|WalmartExternal",            category: gcc,     priority: 2}   # cities=161 pass=27
+- {name: Salesforce,         ats: workday,    token: "salesforce|wd12|External_Career_Site",     category: product, priority: 2}   # cities=65 pass=1
+- {name: eBay,               ats: workday,    token: "ebay|wd5|apply",                           category: product, priority: 2}   # cities=88 pass=21
+- {name: LSEG,               ats: workday,    token: "lseg|wd3|Careers",                         category: gcc,     priority: 2}   # cities=86 pass=21
+- {name: S&P Global,         ats: workday,    token: "spgi|wd5|SPGI_Careers",                    category: gcc,     priority: 2}   # cities=47 pass=21
+- {name: Motorola Solutions, ats: workday,    token: "motorolasolutions|wd5|Careers",            category: product, priority: 2}   # cities=30 pass=19
+- {name: F5,                 ats: workday,    token: "ffive|wd5|f5jobs",                         category: product, priority: 2}   # cities=41 pass=17
+- {name: Samsung R&D,        ats: workday,    token: "sec|wd3|Samsung_Careers",                  category: gcc,     priority: 2}   # cities=31 pass=16
+- {name: Guidewire,          ats: workday,    token: "guidewire|wd5|external",                   category: product, priority: 2}   # cities=64 pass=15
+- {name: Celonis,            ats: greenhouse, token: celonis,                                    category: product, priority: 2}   # cities=20 pass=7
+- {name: Thomson Reuters,    ats: workday,    token: "thomsonreuters|wd5|External_Career_Site",  category: product, priority: 2}   # cities=31 pass=6
+- {name: Sabre,              ats: workday,    token: "sabre|wd1|SabreJobs",                      category: product, priority: 2}   # cities=23 pass=6
+- {name: CrowdStrike,        ats: workday,    token: "crowdstrike|wd5|crowdstrikecareers",       category: product, priority: 2}   # cities=15 pass=4
+- {name: athenahealth,       ats: workday,    token: "athenahealth|wd1|External",                category: product, priority: 2}   # cities=12 pass=3
+- {name: Tekion,             ats: ashby,      token: tekion,                                     category: product, priority: 2}   # cities=19 pass=3
+
+- {name: Intel,              ats: workday,    token: "intel|wd1|External",                       category: product, priority: 3}   # cities=83 pass=57; mostly hardware
+- {name: Cadence,            ats: workday,    token: "cadence|wd1|External_Careers",             category: product, priority: 3}   # cities=127 pass=16; mostly hardware
+- {name: Analog Devices,     ats: workday,    token: "analogdevices|wd1|External",               category: product, priority: 3}   # cities=51 pass=14; mostly hardware
+- {name: RELX (LexisNexis),  ats: workday,    token: "relx|wd3|relx",                            category: product, priority: 3}   # cities=17 pass=6
+- {name: Philips,            ats: workday,    token: "philips|wd3|jobs-and-careers",             category: gcc,     priority: 3}   # cities=27 pass=5
+- {name: Expedia,            ats: workday,    token: "expedia|wd108|search",                     category: product, priority: 3}   # cities=5 pass=2; mostly Gurgaon
+- {name: Samsara,            ats: greenhouse, token: samsara,                                    category: product, priority: 3}   # cities=6 pass=1
+- {name: Workday,            ats: workday,    token: "workday|wd5|Workday",                      category: product, priority: 3}   # cities=4 pass=0; mostly Pune
+- {name: Mastercard,         ats: workday,    token: "mastercard|wd1|CorporateCareers",          category: product, priority: 3}   # cities=3 pass=0; mostly Pune
+- {name: Autodesk,           ats: workday,    token: "autodesk|wd1|Ext",                         category: product, priority: 3}   # cities=1 pass=0
+- {name: Broadcom,           ats: workday,    token: "broadcom|wd1|External_Career",             category: product, priority: 3}   # cities=1 pass=0

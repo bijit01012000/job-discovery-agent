@@ -1,5 +1,5 @@
 ping_threshold: 6.5
-max_pings_per_day: 40
+max_pings_per_day: 10
 # Minimum minutes between polls of one board, by company priority. 0 means
 # every run. Read by ingest/run.py:is_due. This key used to be a single "15"
 # that nothing read, while the real cadence was hardcoded in run.py; the values
@@ -11,7 +11,7 @@ poll_interval_minutes:
   1: 0
   2: 55
   3: 1380
-max_experience_years: 4
+max_experience_years: 5
 
 # ---------------------------------------------------------------------------
 # Age ceiling, enforced in the prefilter so a stale req never reaches a paid
@@ -50,15 +50,28 @@ max_display_age_days: 5
 
 # Role families the dashboard shows by default (spec 002 FR-016, decided
 # 2026-11-05). JOBS starts on core + secondary; TODAY's "New for you" counts
-# them. Data science is classified as ml (common/role.py), so it is core.
+# them. Data science is classified as ml (common/role.py), so it is secondary.
 target_families:
-  core: [backend, genai, ml]
-  secondary: [platform, data, fullstack]
+  core: [backend, genai, platform]
+  secondary: [ml, data, fullstack]
 
-# The operator's city. Matching rules live in common/geo.py (keywords fall
-# back to its list when absent here); `label` is only how screens name it.
+# The operator's cities, Bengaluru first. Matching rules live in common/geo.py
+# (keywords fall back to its list when absent here); a posting matches if any
+# keyword does, so the order is for readers and does not rank results. `label`
+# is only how screens name them. "ka" is how Indeed writes Karnataka.
 preferred_location:
-  label: Bengaluru
+  label: Bengaluru, Mumbai, Hyderabad
+  include_remote_india: true
+  keywords:
+    - bengaluru
+    - bangalore
+    - blr
+    - karnataka
+    - ka
+    - mumbai
+    - bombay
+    - hyderabad
+    - telangana
 
 # ---------------------------------------------------------------------------
 # LLM providers, tried in `priority` order. Every limit lives here — nothing is
@@ -473,13 +486,11 @@ fetch_concurrency: 8
 
 # Warmth for referral ranking (PLAN 5.3; decided 2026-10-15). The LinkedIn
 # export carries no education, so a connection's year is the only signal:
-# connected during the RNSIT batch years -> batchmate, within one year either
-# side -> near-batch. Applied at import and by scripts/flag_batchmates.py.
-# Measured at decision time: 937 of 1,118 connections fall inside 2021-2025, so
-# the flag ranks warm over cold rather than picking out a few people.
+# connected during the batch years -> batchmate, within one year either side ->
+# near-batch. Applied at import and by scripts/flag_batchmates.py.
 referral_warmth:
-  batch_years: [2021, 2025]
-  near_batch_years: [2020, 2026]
+  batch_years: [2018, 2023]
+  near_batch_years: [2017, 2024]
 
 # Sources that are not ATS boards (PLAN 6.7; decided 2026-10-15). See
 # ingest/aggregate.py. Indeed is searched hourly through python-jobspy with no
@@ -490,7 +501,9 @@ referral_warmth:
 aggregator:
   ttl_days: 21
   indeed:
-    enabled: true
+    # Off: Indeed's terms forbid scraping. Indeed and LinkedIn postings come
+    # from their own job-alert emails instead.
+    enabled: false
     # Bengaluru only (decided 2026-10-16). Terms follow the resume's role
     # families: backend/platform (Python services, Kubernetes), GenAI (LLM
     # integration, agents, RAG), ML (pipelines), data (PySpark).
@@ -511,7 +524,8 @@ aggregator:
       - data engineer
 
 # Database retention (db/migrations/0028, scripts/prune.py; decided 2026-11-05,
-# replacing the 15-day rule of 2026-10-16). Nightly, after the backup.
+# replacing the 15-day rule of 2026-10-16). Nightly, by
+# .github/workflows/retention.yml; there are no backups.
 # Never deleted: applications, outcome emails, referral asks, warm tags, and
 # any posting they point at. Deleted postings keep their identity in
 # seen_jobs for seen_days, so they are never stored or pinged again.

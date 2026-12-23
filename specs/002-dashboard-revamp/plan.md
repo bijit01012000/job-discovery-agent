@@ -39,7 +39,7 @@ The theme follows the system setting, with a manual Light/Dark override.
 
 | Principle | Check | Result |
 |---|---|---|
-| I Operator decides | "Ask referral" prepares text and a link only; Apply opens the posting; Harsh confirms "applied" | Pass |
+| I Operator decides | "Ask referral" prepares text and a link only; Apply opens the posting; Bijit confirms "applied" | Pass |
 | III Free tier | No new services; reads go through the snapshot | Pass |
 | IV Nothing fails silently | Health dot amber/red with a reason; canary and backup status now visible | Pass |
 | V Measure | perf_report re-run after the revamp | Pass |

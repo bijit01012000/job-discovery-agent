@@ -2,11 +2,10 @@
 """Record a non-ingest workflow's result in run_log (specs/002-dashboard-revamp).
 
     python scripts/log_worker.py --worker canary --status success
-    python scripts/log_worker.py --worker backup --status failure
 
 The dashboard's health dot and Health page read the latest row per worker
 from the snapshot (db/migrations/0029). Called as the last step of canary.yml
-and backup.yml with `if: always()` and `${{ job.status }}`. Never fails the
+with `if: always()` and `${{ job.status }}`. Never fails the
 job: a status that cannot be recorded shows up as a stale row instead.
 """
 
@@ -21,7 +20,7 @@ import requests
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--worker", required=True, choices=["canary", "backup"])
+    ap.add_argument("--worker", required=True, choices=["canary"])
     ap.add_argument("--status", required=True)   # GitHub's job.status
     args = ap.parse_args()
     url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SERVICE_KEY", "")

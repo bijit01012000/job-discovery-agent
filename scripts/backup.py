@@ -14,7 +14,8 @@ schema this project uses) and records each table's row count immediately
 before and immediately after the dump. `verify` restores the archive into an
 empty database and checks every table landed with a count between those two.
 A backup that has never been restored is a hope, not a backup, so
-.github/workflows/backup.yml runs verify on every dump before encrypting it.
+run verify on every dump. Nothing schedules this: it is a manual tool, and CI's
+backup-selftest uses it to prove the migrations dump and restore.
 
 Why a range rather than one number: ingest runs every 15 minutes and is not
 paused for the backup. pg_dump reads one consistent snapshot, but the counts

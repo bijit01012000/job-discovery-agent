@@ -56,7 +56,7 @@ test("Indeed runs every hour; the dailies at their hour", () => {
   assert.deepEqual(hourlyTargets(at("2026-10-16T05:41:00Z")), ["aggregate.yml"]);
   assert.deepEqual(hourlyTargets(at("2026-10-16T02:41:00Z")), ["aggregate.yml", "canary.yml"]);
   assert.deepEqual(hourlyTargets(at("2026-10-16T14:41:00Z")), ["aggregate.yml", "daily.yml"]);
-  assert.deepEqual(hourlyTargets(at("2026-10-16T20:41:00Z")), ["aggregate.yml", "backup.yml"]);
+  assert.deepEqual(hourlyTargets(at("2026-10-16T20:41:00Z")), ["aggregate.yml", "retention.yml"]);
 });
 
 test("weekly on Sunday 03 UTC, keepalive on Monday 03 UTC, healthcheck daily at 03", () => {

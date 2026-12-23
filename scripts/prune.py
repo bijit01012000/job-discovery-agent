@@ -5,8 +5,8 @@
     python scripts/prune.py              # apply
     python scripts/prune.py --report     # also append before/after to the spec directory
 
-Runs from .github/workflows/backup.yml after the encrypted backup is pushed,
-so anything removed is still in that night's backup. The rules live in the
+Runs from .github/workflows/retention.yml. There are no backups, so anything
+removed is gone for good: check --dry-run first. The rules live in the
 database function prune_old_data_v2(); the windows are config/settings.yaml:
 retention. Applications, outcome emails, referral asks and warm tags are never
 deleted; deleted postings keep their identity in seen_jobs for 180 days so

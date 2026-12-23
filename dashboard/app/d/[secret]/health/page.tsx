@@ -69,8 +69,6 @@ export default async function HealthPage({ params }: { params: Promise<{ secret:
         <dl className="kv">
           <dt>Daily self-check</dt>
           <dd>{ops.canary ? `${ops.canary.ok ? "Passed" : "Failed"} · ${when(ops.canary.at)}` : "Not recorded yet"}</dd>
-          <dt>Last backup</dt>
-          <dd>{ops.backup ? `${ops.backup.ok ? "OK" : "Failed"} · ${when(ops.backup.at)}` : "Not recorded yet"}</dd>
           <dt>Boards switched off</dt><dd>{d.inactive_boards.length}</dd>
         </dl>
       </section>

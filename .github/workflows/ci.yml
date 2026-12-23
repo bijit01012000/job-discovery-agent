@@ -123,7 +123,7 @@ jobs:
       - name: Ingestion smoke test (live boards, no database)
         run: python -m ingest.run --dry-run
 
-  # The nightly backup's whole cycle, against throwaway databases, on every
+  # scripts/backup.py's whole cycle (a manual tool; nothing runs nightly), against throwaway databases, on every
   # push: every migration applied to an empty Postgres 17, synthetic rows in
   # every table, dump -> restore -> count check -> value-exact check, and an
   # age encrypt/decrypt round trip with a key generated for this run. Needs no

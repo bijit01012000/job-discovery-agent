@@ -24,7 +24,7 @@
  * standby both alert on that.
  */
 
-export const REPO = "harsh-m-10/job-discovery-agent";
+export const REPO = "bijit01012000/job-discovery-agent";
 export const INGEST_CRON = "7,22,37,52 * * * *";
 export const HOURLY_CRON = "41 * * * *";
 
@@ -41,7 +41,7 @@ export function hourlyTargets(date) {
   if (h === 3 && dow === 0) out.push("weekly.yml");
   if (h === 3 && dow === 1) out.push("keepalive.yml");
   if (h === 14) out.push("daily.yml");   // 20:11 IST
-  if (h === 20) out.push("backup.yml");
+  if (h === 20) out.push("retention.yml");
   return out;
 }
 
