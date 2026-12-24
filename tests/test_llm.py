@@ -10,6 +10,7 @@ those chains.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -70,6 +71,32 @@ def test_compensation_is_stripped_from_the_prompt():
         bare = text.replace(",", "").replace(" ", "")
         if bare.isdigit():
             assert bare not in prompt, f"the figure behind {key} leaked"
+
+
+def test_name_and_employers_never_reach_the_prompt():
+    prompt = build_system_prompt({
+        "identity": {"name": "Asha Rao", "current_title": "Engineer",
+                     "current_company": "Acme Networks"},
+        "experience": [{"company": "Acme Networks", "title": "Engineer",
+                        "projects": [{"name": "WidgetX", "summary": "Built at ACME networks by Asha."}]}],
+        "side_projects": [{"name": "Tool", "url": "https://github.com/asharao/tool"}],
+        "hide_from_ai": ["WidgetX"],
+        "scoring_rules": {"stack": "Same stack as Acme Networks; Java."}})
+    for word in ("asha", "rao", "acme", "widgetx", "hide_from_ai"):
+        assert word not in prompt.lower(), word
+    assert "current_title: Engineer" in prompt and "Java." in prompt
+
+
+def test_the_real_profile_is_anonymous_too():
+    profile = require_profile()
+    prompt = build_system_prompt().lower()
+    words = [profile["identity"]["name"], *profile["identity"]["name"].split(),
+             profile["identity"]["current_company"],
+             *(j["company"] for j in profile.get("experience") or []),
+             *(profile.get("hide_from_ai") or [])]
+    leaked = sum(re.search(rf"(?<!\w){re.escape(w.lower())}(?!\w)", prompt) is not None
+                 for w in words)
+    assert not leaked, f"{leaked} identifying word(s) in the prompt"   # never print them
 
 
 def test_prompt_still_contains_the_calibration_rules():

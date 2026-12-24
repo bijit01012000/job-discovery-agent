@@ -59,6 +59,32 @@ def latest_run() -> dict | None:
     return rows[0] if rows else None
 
 
+HOME_SILENCE = timedelta(days=2)   # scoring ignores postings over 3 days old
+
+
+def home_poll_finding(rows: list[dict], now: datetime | None = None) -> str | None:
+    """Boards polled from a personal machine go quiet when it stops running.
+
+    rows: newest finished `ingest-home` run_log row, or none. No row at all
+    means home polling was never set up, which is not a fault.
+    """
+    if not rows:
+        return None
+    last = datetime.fromisoformat(rows[0]["started_at"].replace("Z", "+00:00"))
+    age = (now or datetime.now(timezone.utc)) - last
+    if age <= HOME_SILENCE:
+        return None
+    return (f"the home computer last checked the Workday companies "
+            f"{age.total_seconds() / 86400:.0f} days ago")
+
+
+def home_runs() -> list[dict]:
+    base, headers = db()
+    return requests.get(f"{base}/run_log?select=started_at&worker=eq.ingest-home"
+                        "&finished_at=not.is.null&jobs_seen=gt.0&order=started_at.desc&limit=1",
+                        headers=headers, timeout=30).json()
+
+
 def retired_on_purpose() -> set[tuple[str, str]]:
     """(ats, token) of boards retired deliberately, with a reason recorded in
     seeds/companies_retired.yaml. Those are not news; repeating them in every
@@ -205,6 +231,15 @@ def main() -> int:
         resp.raise_for_status()
         if not resp.json():
             findings.append("no new postings in 72h")
+
+    stale_home = home_poll_finding(home_runs())
+    if stale_home:
+        findings.append(stale_home)
+        if not args.dry_run:
+            send_alert("home_poll_stale", "Workday companies are not being checked",
+                       f"{stale_home}.\n\nTurn the Mac on and leave it awake for ten minutes; "
+                       "it catches up by itself. If this repeats, read the log at\n"
+                       "  ~/.job-agent/private/workday/poll.log\n")
 
     # Scoring health (PLAN 7.6): an outage the rules fallback is covering for
     # looks healthy everywhere else, because jobs keep flowing.

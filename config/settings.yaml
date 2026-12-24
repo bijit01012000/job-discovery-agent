@@ -479,6 +479,12 @@ run_lease_minutes: 8
 # notifications are also removed after retention.notifications_days.
 notification_failure_retention_days: 15
 
+# ATSes that refuse GitHub's servers and are polled from a personal machine
+# instead (`python -m ingest.run --home`, a few times a day). Measured
+# 2026-12-24: 31 of 35 Workday boards answered 429 to GitHub Actions while the
+# same boards worked from home. The workflows pass --skip-home.
+home_ats: [workday]
+
 # Board health
 max_consecutive_failures: 5
 fetch_timeout_seconds: 20

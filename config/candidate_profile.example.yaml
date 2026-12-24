@@ -17,7 +17,8 @@
 #
 #     base64 -w0 ~/.job-agent/private/candidate_profile.yaml
 #
-# Everything except `compensation` is fed verbatim into the scoring prompt.
+# Everything except `compensation`, your name, employers and project links is
+# fed into the scoring prompt. List other identifying words in `hide_from_ai`.
 # `compensation` is stripped before the prompt is built and is asserted absent
 # by tests/test_llm.py — a hallucinated CTC is unrecoverable once an employer
 # has seen it.

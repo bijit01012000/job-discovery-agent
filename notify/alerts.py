@@ -33,6 +33,7 @@ ALERT_KINDS = {
     "token_expiry": -5,
     "roster_audit": -6,
     "llm_degraded": -7,
+    "home_poll_stale": -8,
 }
 # adapter_schema runs on a daily canary, so a 20h cooldown lets each day's run
 # speak once without re-alerting if the canary is also triggered by hand.
@@ -45,7 +46,8 @@ COOLDOWN_HOURS = {"ingest_errors": 6, "pipeline_dry": 24,
                   "roster_audit": 20,
                   # The watchdog runs every pipeline run; twice a day is enough
                   # to say "still on the fallback" without becoming noise.
-                  "llm_degraded": 12}
+                  "llm_degraded": 12,
+                  "home_poll_stale": 48}
 DRY_THRESHOLD_HOURS = 72
 
 

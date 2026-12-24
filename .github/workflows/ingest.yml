@@ -66,7 +66,7 @@ jobs:
         # ingest.run also restricts it to a closed set of values.
         env:
           TRIGGER_SOURCE: ${{ inputs.source || 'schedule' }}
-        run: python -m ingest.run --source "$TRIGGER_SOURCE"
+        run: python -m ingest.run --skip-home --source "$TRIGGER_SOURCE"
 
       - name: Job-alert emails and aggregator expiry
         # Drains alert_inbox (LinkedIn / Naukri / Indeed alert mail forwarded

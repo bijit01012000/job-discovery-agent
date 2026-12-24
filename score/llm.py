@@ -17,6 +17,7 @@ prompt, the batching, and turning a model's reply into a job_scores row.
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -137,13 +138,47 @@ def load_profile() -> dict:
         return yaml.safe_load(fh)
 
 
+def anonymize(profile: dict) -> dict:
+    """The profile without who the candidate is or who employs them.
+
+    Free LLM tiers may train on what they are sent. The name, employers and
+    project links are dropped, then every mention left in free text is blanked.
+    `hide_from_ai` in the profile lists further words, such as a former company
+    name or an internal product name.
+    """
+    facts = copy.deepcopy(profile)
+    hidden = [str(w) for w in facts.pop("hide_from_ai", None) or []]
+    identity = facts.get("identity") or {}
+    name = str(identity.pop("name", None) or "")
+    hidden += [name, *name.split(), str(identity.pop("current_company", None) or "")]
+    for section in ("experience", "internship"):
+        for job in facts.get(section) or []:
+            hidden.append(str(job.pop("company", None) or ""))
+    for project in facts.get("side_projects") or []:
+        project.pop("url", None)
+    terms = sorted({h.strip() for h in hidden if len(h.strip()) > 1}, key=len, reverse=True)
+    if not terms:
+        return facts
+    pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, terms)) + r")(?!\w)", re.I)
+
+    def scrub(value):
+        if isinstance(value, dict):
+            return {k: scrub(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [scrub(v) for v in value]
+        return pattern.sub("[withheld]", value) if isinstance(value, str) else value
+
+    return scrub(facts)
+
+
 def build_system_prompt(profile: dict | None = None) -> str:
     """Assemble the system prompt.
 
     The compensation block is excluded deliberately: the model never needs it,
-    and a hallucinated CTC or notice period is unrecoverable.
+    and a hallucinated CTC or notice period is unrecoverable. The name and
+    employers are excluded too; see anonymize.
     """
-    profile = profile or load_profile()
+    profile = anonymize(profile or load_profile())
     facts = {k: v for k, v in profile.items()
              if k not in ("scoring_rules", "compensation")}
     rules = profile.get("scoring_rules", {})

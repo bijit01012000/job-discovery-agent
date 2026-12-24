@@ -121,7 +121,7 @@ jobs:
         run: python scripts/check_boundaries.py
 
       - name: Ingestion smoke test (live boards, no database)
-        run: python -m ingest.run --dry-run
+        run: python -m ingest.run --dry-run --skip-home
 
   # scripts/backup.py's whole cycle (a manual tool; nothing runs nightly), against throwaway databases, on every
   # push: every migration applied to an empty Postgres 17, synthetic rows in

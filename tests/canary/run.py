@@ -35,6 +35,7 @@ Two failure classes, deliberately treated differently:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -45,6 +46,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from common.settings import load_settings        # noqa: E402
 from ingest.adapters import get_adapter          # noqa: E402
 from ingest.models import BoardFetchError        # noqa: E402
 
@@ -189,6 +191,10 @@ def main() -> int:
     if args.only:
         wanted = {s.strip().lower() for s in args.only.split(",")}
         boards = [b for b in boards if b["ats"].lower() in wanted]
+    elif os.environ.get("GITHUB_ACTIONS"):
+        # These refuse GitHub's servers and are polled from home instead.
+        home = set(load_settings().get("home_ats") or [])
+        boards = [b for b in boards if b["ats"] not in home]
     if not boards:
         print("no canary boards selected", file=sys.stderr)
         return 2

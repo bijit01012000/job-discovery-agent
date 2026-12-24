@@ -34,10 +34,10 @@ SENIOR_PENALTY = 1.5
 MIN_SAMPLES = 10            # below this, a family borrows the overall median
 MODEL = "rules-v1"
 
-# Used only when there is no LLM history at all (a fresh database). Same
-# ordering as the measured medians above.
-FALLBACK_PRIORS = {"genai": 7.0, "ml": 6.5, "platform": 6.5, "data": 5.5,
-                   "fullstack": 4.5, "security": 4.5, "backend": 4.5, "other": 3.0}
+# Used only when there is no LLM history at all (a fresh database). Ordered by
+# the operator's target_families, so not the medians quoted above.
+FALLBACK_PRIORS = {"genai": 7.0, "platform": 6.5, "backend": 6.0, "ml": 5.0,
+                   "data": 4.5, "fullstack": 4.5, "security": 4.5, "other": 3.0}
 
 
 @dataclass

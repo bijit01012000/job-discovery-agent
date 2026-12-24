@@ -6,6 +6,8 @@
     python -m ingest.run --all          # ignore priority pacing, poll everything
     python -m ingest.run --only stripe,zeta
     python -m ingest.run --source cronjob   # record which trigger fired
+    python -m ingest.run --home         # only settings.yaml:home_ats boards
+    python -m ingest.run --skip-home    # everything else (GitHub Actions)
 
 Design constraints this file exists to honour:
   * One dead board must never break a run — every company is isolated.
@@ -99,6 +101,16 @@ def board_fingerprint(jobs) -> str:
                    for j in jobs)
     return hashlib.sha1("\n".join(parts).encode("utf-8")).hexdigest()
 
+def split_home(companies: list[dict], home_ats, home: bool, skip_home: bool) -> list[dict]:
+    """The boards this machine should poll (settings.yaml:home_ats)."""
+    ats = {str(a).lower() for a in home_ats or []}
+    if home:
+        return [c for c in companies if c["ats"] in ats]
+    if skip_home:
+        return [c for c in companies if c["ats"] not in ats]
+    return companies
+
+
 def is_due(company: dict, force: bool,
            cadence: dict[int, int] | None = None) -> bool:
     if force:
@@ -169,6 +181,11 @@ def main() -> int:
     # typo into run_log that the Phase 2 acceptance query would then miscount.
     ap.add_argument("--source", default="manual", choices=TRIGGER_SOURCES,
                     help="which trigger started this run (recorded in run_log)")
+    where = ap.add_mutually_exclusive_group()
+    where.add_argument("--home", action="store_true",
+                       help="poll only the ATSes in settings.yaml:home_ats")
+    where.add_argument("--skip-home", action="store_true",
+                       help="poll everything except settings.yaml:home_ats")
     args = ap.parse_args()
 
     load_dotenv(ROOT / ".env")
@@ -191,6 +208,7 @@ def main() -> int:
             print(f"assigned company_key to {filled} compan{'y' if filled == 1 else 'ies'}")
         companies = store.active_companies()
 
+    companies = split_home(companies, settings.get("home_ats"), args.home, args.skip_home)
     if args.only:
         wanted = {t.strip().lower() for t in args.only.split(",")}
         companies = [c for c in companies if c["board_token"].lower() in wanted]
@@ -212,7 +230,9 @@ def main() -> int:
     due = [c for c in companies
            if is_due(c, args.all or args.only is not None, cadence)]
     started = time.monotonic()
-    run_id = store.start_run("ingest") if store else None
+    # Home runs log under their own worker name: under "ingest" they would hide
+    # a dead GitHub pipeline from the watchdog and the run lease.
+    run_id = store.start_run("ingest-home" if args.home else "ingest") if store else None
     if store and args.source != "manual" and not args.only:
         store.log_trigger(args.source, "ran", run_id)
     print(f"{len(due)} of {len(companies)} boards due"

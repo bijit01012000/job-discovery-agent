@@ -187,6 +187,16 @@ def test_every_upserted_score_carries_the_provisional_flag():
     assert rows[0]["provisional"] is False and rows[1]["provisional"] is True
 
 
+def test_a_silent_home_computer_is_reported():
+    from datetime import datetime, timedelta, timezone
+    from notify.watchdog import home_poll_finding
+    now = datetime(2026, 12, 24, tzinfo=timezone.utc)
+    row = lambda d: [{"started_at": (now - timedelta(days=d)).isoformat()}]
+    assert home_poll_finding([], now) is None, "never set up is not a fault"
+    assert home_poll_finding(row(1), now) is None
+    assert "3 days" in home_poll_finding(row(3), now)
+
+
 # --- watchdog: scoring health (PLAN 7.6) ---------------------------------------
 
 def run_llm_health(scores, usage, now):

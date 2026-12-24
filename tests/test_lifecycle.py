@@ -290,6 +290,15 @@ def test_the_run_lease():
     assert set(TRIGGER_SOURCES) == {"cronjob", "cf", "apps-script", "schedule", "manual"}
 
 
+def test_home_and_github_split_the_roster_without_gap_or_overlap():
+    from ingest.run import split_home
+    boards = [{"ats": "workday"}, {"ats": "lever"}, {"ats": "jobsxml"}]
+    home = split_home(boards, ["workday"], True, False)
+    github = split_home(boards, ["workday"], False, True)
+    assert home == [{"ats": "workday"}] and github == boards[1:]
+    assert split_home(boards, ["workday"], False, False) == boards
+
+
 def test_a_fetch_with_duplicate_ids_is_refused_not_diffed():
     import ingest.run as run_mod
 
