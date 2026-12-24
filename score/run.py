@@ -40,7 +40,8 @@ load_dotenv(ROOT / ".env")
 from ingest.normalize import is_india_relevant   # noqa: E402
 from common.geo import in_preferred_location     # noqa: E402
 from score.llm import (USAGE, AllProvidersExhausted, ScoringError,  # noqa: E402
-                       apply_headcount_penalty, build_system_prompt,
+                       apply_experience_cap, apply_headcount_penalty,
+                       build_system_prompt,
                        default_providers, score_batch)
 from score.providers import QuotaExhausted       # noqa: E402
 from score.rules import Calibration, score_job   # noqa: E402
@@ -202,7 +203,8 @@ def main() -> int:
         except Exception as exc:
             print(f"location: flags not synced ({type(exc).__name__}: {exc})")
     try:
-        return _main(args, store, max_years, penalties, max_age)
+        return _main(args, store, max_years, penalties, max_age,
+                     settings.get("experience_stretch"))
     finally:
         # The ledger is written whatever happened, including a crash: a
         # failing provider is exactly what it exists to record.
@@ -212,7 +214,7 @@ def main() -> int:
             store.record_usage(USAGE)
 
 
-def _main(args, store, max_years, penalties, max_age) -> int:
+def _main(args, store, max_years, penalties, max_age, stretch=None) -> int:
     providers = default_providers()
     if args.provider:
         providers = [p for p in providers if p.name == args.provider]
@@ -431,6 +433,7 @@ def _main(args, store, max_years, penalties, max_age) -> int:
                 band = (by_id_all.get(row["job_id"], {}).get("companies")
                         or {}).get("headcount_band")
                 apply_headcount_penalty(row, band, penalties)
+                apply_experience_cap(row, min_years_by.get(row["job_id"]), stretch)
         except AllProvidersExhausted as exc:
             stranded = survivors_to_llm[i:]
             log.error("ALL PROVIDERS EXHAUSTED after %d of %d job(s): %s",

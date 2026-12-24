@@ -12,6 +12,11 @@ poll_interval_minutes:
   2: 55
   3: 1380
 max_experience_years: 5
+# A posting asking for this many years or more is a stretch: whatever the LLM
+# says, its score is held to max_score. Still sent, just ranked lower.
+experience_stretch:
+  min_years: 5
+  max_score: 7.5
 
 # ---------------------------------------------------------------------------
 # Age ceiling, enforced in the prefilter so a stale req never reaches a paid

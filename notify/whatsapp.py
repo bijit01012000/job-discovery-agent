@@ -66,6 +66,14 @@ def format_message(job: dict, dashboard_url: str = "") -> str:
     return "\n".join(line for line in lines if line)
 
 
+def _redact(text: str, phone: str, apikey: str) -> str:
+    """CallMeBot's replies echo the number, sometimes without the +."""
+    for secret in (phone, quote(phone), phone.lstrip("+"), apikey):
+        if secret:
+            text = text.replace(secret, "[hidden]")
+    return text
+
+
 def send(message: str, timeout: int = 30) -> None:
     """Raises on failure so the caller can fall back to email."""
     phone = os.environ.get("CALLMEBOT_PHONE")
@@ -73,10 +81,15 @@ def send(message: str, timeout: int = 30) -> None:
     if not phone or not apikey:
         raise NotConfigured("CALLMEBOT_PHONE and CALLMEBOT_APIKEY are not set")
 
-    url = (f"{ENDPOINT}?phone={quote(phone)}&text={quote(message)}"
+    url = (f"{ENDPOINT}?phone={quote(phone)}&text={quote(message, safe='')}"
            f"&apikey={quote(apikey)}")
-    resp = requests.get(url, timeout=timeout)
-    body = (resp.text or "")[:300]
+    try:
+        resp = requests.get(url, timeout=timeout)
+    except requests.RequestException as exc:
+        # The exception text holds the whole URL: phone number and key. Actions
+        # logs on this repository are public, so only the type may surface.
+        raise RuntimeError(f"callmebot unreachable ({type(exc).__name__})") from None
+    body = _redact(resp.text or "", phone, apikey)[:300]
 
     # CallMeBot answers 200 with an HTML error page for bad keys and for
     # unregistered numbers, so the status code alone proves nothing.

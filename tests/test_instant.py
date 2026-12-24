@@ -49,9 +49,11 @@ def with_env(env: dict, fn):
 
 ALL = {"NTFY_TOPIC": "jobagent-test", "RESEND_API_KEY": "re_test",
        "ALERT_EMAIL_TO": "me@example.invalid", "SMTP_USER": "me@example.invalid",
-       "SMTP_PASS": "pw", "MATCH_EMAIL_FROM": None}
+       "SMTP_PASS": "pw", "MATCH_EMAIL_FROM": None,
+       "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None}
 NOTHING = {"NTFY_TOPIC": None, "RESEND_API_KEY": None, "SMTP_USER": None,
-           "SMTP_PASS": None, "ALERT_EMAIL_TO": None}
+           "SMTP_PASS": None, "ALERT_EMAIL_TO": None,
+           "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None}
 
 
 # --- formatting ---------------------------------------------------------------
@@ -124,6 +126,50 @@ def test_without_resend_the_match_email_still_goes_by_smtp():
 def test_digests_and_alerts_prefer_smtp_so_a_gmail_from_is_never_sent_via_resend():
     assert with_env(ALL, email_mod.transport) == "smtp"
     assert with_env({**ALL, "SMTP_PASS": None}, email_mod.transport) == "resend"
+
+
+WHATSAPP = {**ALL, "CALLMEBOT_PHONE": "+910000000000", "CALLMEBOT_APIKEY": "k3y-secret"}
+
+
+def test_whatsapp_is_the_push_channel_when_set_up():
+    assert with_env(WHATSAPP, instant.push_channel) == "whatsapp"
+    assert with_env(ALL, instant.push_channel) == "ntfy"
+    assert with_env(NOTHING, instant.push_channel) is None
+    sent, real = [], instant.whatsapp.send
+    instant.whatsapp.send = lambda text, **kw: sent.append(text)
+    try:
+        with_env(WHATSAPP, lambda: instant.push(job(1, 8.4), "https://d.invalid/d/s"))
+        records, digests, pushes, mails = run_main([job(1)], env=WHATSAPP)
+    finally:
+        instant.whatsapp.send = real
+    assert sent[0].startswith("8.4 | Engineer 1") and "Apply: https://x.invalid/1" in sent[0]
+    assert (1, "whatsapp", True) in records and not pushes and mails == [[1]]
+
+
+def test_whatsapp_errors_never_carry_the_number_or_key():
+    import requests
+    from notify import whatsapp
+
+    class Reply:
+        status_code = 200
+        text = "ERROR: phone +910000000000 (910000000000) apikey k3y-secret invalid"
+
+    def refuse(url, timeout):
+        raise requests.ConnectionError(f"failed: {url}")
+
+    real = whatsapp.requests.get
+    try:
+        for fake in (lambda url, timeout: Reply(), refuse):
+            whatsapp.requests.get = fake
+            try:
+                with_env(WHATSAPP, lambda: whatsapp.send("hi"))
+            except RuntimeError as exc:
+                assert "0000000000" not in str(exc) and "k3y" not in str(exc), exc
+                assert exc.__cause__ is None
+            else:
+                raise AssertionError("a rejected send looked successful")
+    finally:
+        whatsapp.requests.get = real
 
 
 # --- routing in notify.run.main -------------------------------------------------

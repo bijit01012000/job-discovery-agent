@@ -281,6 +281,24 @@ def apply_headcount_penalty(row: dict, band: str | None,
     return row
 
 
+def apply_experience_cap(row: dict, stated_min: float | None, rule: dict | None) -> dict:
+    """Hold a role asking for more years than the operator has below "strong".
+
+    In code because the prompt says it and models ignore it: on 2026-12-24 a
+    5-8 year role still scored 8.5. `stated_min` is the prefilter's reading of
+    the posting, which takes the lowest figure, so either source is enough.
+    """
+    if row.get("fit_score") is None or not rule:
+        return row
+    asked = max((float(y) for y in (row.get("min_years"), stated_min) if y is not None),
+                default=0.0)
+    cap = float(rule.get("max_score", 7.5))
+    if asked >= float(rule.get("min_years", 5)) and float(row["fit_score"]) > cap:
+        row["fit_score"] = cap
+        row["verdict"] = verdict_for(cap)
+    return row
+
+
 def normalize_entry(entry: dict, model: str, provider: str = "") -> dict | None:
     """Coerce one model entry into a job_scores row, or None if unusable.
 

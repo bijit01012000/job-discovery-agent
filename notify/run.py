@@ -9,7 +9,7 @@ lifetime, enforced by a lookup against `notifications` rather than by timing, so
 a delayed or repeated GitHub Actions run cannot double-send.
 
 Every match goes out at once (decided 2026-10-15, revised 2026-10-16): an
-ntfy.sh push per job, and one email per run listing all of the run's matches
+phone push per job (WhatsApp, or ntfy.sh), and one email per run listing all of the run's matches
 from a non-Gmail sender, subject "[JOB 8.4] ... (+N more)" -- see
 notify/instant.py. Only jobs in the operator's city (job_scores.location_ok). Each job gets its own `notifications` row per channel, so
 dedupe stays per job. A job neither channel takes, or one over
@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -48,7 +49,8 @@ from notify import whatsapp                 # noqa: E402
 # Channel names in `notifications`. Both instant channels go out for every job
 # (decided 2026-10-15): an ntfy push and one email from a non-Gmail sender.
 # "email" is the overflow digest, for jobs neither instant channel took.
-INSTANT_CHANNELS = ("ntfy", "email-instant")
+INSTANT_CHANNELS = ("whatsapp", "ntfy", "email-instant")
+WHATSAPP_GAP_S = 6      # CallMeBot drops messages sent back to back
 
 
 def pings_sent_today(channels: tuple[str, ...]) -> int:
@@ -392,8 +394,8 @@ def main() -> int:
             print(f"Subject: {instant.subject(job)}\n")
             print(instant.format_message(job, dashboard))
         print("-" * 50)
-        print(f"\ndry run — nothing sent. ntfy: "
-              f"{'on' if instant.ntfy_configured() else 'off'}, match email via "
+        print(f"\ndry run — nothing sent. push: "
+              f"{instant.push_channel() or 'off'}, match email via "
               f"{instant.email_transport() or 'none'}")
         return 0
 
@@ -414,6 +416,7 @@ def main() -> int:
     # Pushes go per job; the email is one per run (decided 2026-10-16).
     batch: list[dict] = []
     pushed: dict[int, str | None] = {}          # job_id -> push error, or None
+    channel = instant.push_channel()
     for job in jobs:
         if budget is not None and budget <= 0:
             for_email.append((job, f"daily ping cap ({cap}) reached"))
@@ -421,16 +424,18 @@ def main() -> int:
         if budget is not None:
             budget -= 1
         batch.append(job)
-        if not instant.ntfy_configured():
-            pushed[job["job_id"]] = "ntfy: NTFY_TOPIC not set"
+        if channel is None:
+            pushed[job["job_id"]] = "push: neither WhatsApp nor ntfy is set up"
             continue
+        if channel == "whatsapp" and pushed:
+            time.sleep(WHATSAPP_GAP_S)
         try:
-            instant.send_ntfy(instant.ntfy_payload(job, dashboard))
-            record(job["job_id"], "ntfy", True, None)
+            instant.push(job, dashboard)
+            record(job["job_id"], channel, True, None)
             pushed[job["job_id"]] = None
         except Exception as exc:
-            record(job["job_id"], "ntfy", False, str(exc))
-            pushed[job["job_id"]] = f"ntfy: {exc}"
+            record(job["job_id"], channel, False, str(exc))
+            pushed[job["job_id"]] = f"{channel}: {exc}"
 
     emailed, email_error = False, None
     if batch:

@@ -77,6 +77,26 @@ def format_message(job: dict, dashboard_url: str = "") -> str:
     return text if len(text) <= MAX_CHARS else text[:MAX_CHARS - 1] + "…"
 
 
+# --- the push channel -------------------------------------------------------
+
+def push_channel() -> str | None:
+    """Which phone push is set up: WhatsApp (CallMeBot) first, then ntfy."""
+    if whatsapp.configured():
+        return "whatsapp"
+    return "ntfy" if ntfy_configured() else None
+
+
+def push(job: dict, dashboard_url: str = "") -> None:
+    """One phone alert for one job, on push_channel(). Raises on failure."""
+    if push_channel() == "whatsapp":
+        text = whatsapp.format_message(job, dashboard_url)
+        if dashboard_url and job.get("absolute_url"):
+            text += f"\nApply: {job['absolute_url']}"
+        whatsapp.send(text)
+    else:
+        send_ntfy(ntfy_payload(job, dashboard_url))
+
+
 # --- ntfy -------------------------------------------------------------------
 
 def ntfy_configured() -> bool:

@@ -109,6 +109,18 @@ def test_prompt_still_contains_the_calibration_rules():
     assert "{CANDIDATE_FACTS}" not in prompt and "{{" not in prompt
 
 
+def test_a_role_asking_five_years_is_never_strong():
+    from score.llm import apply_experience_cap
+    rule = {"min_years": 5, "max_score": 7.5}
+    row = lambda score, years: {"fit_score": score, "min_years": years, "verdict": "strong"}
+    capped = apply_experience_cap(row(8.5, 5.0), 1.0, rule)      # the real Walmart case
+    assert capped["fit_score"] == 7.5 and capped["verdict"] == "worth_trying"
+    assert apply_experience_cap(row(9.0, None), 5.0, rule)["fit_score"] == 7.5
+    assert apply_experience_cap(row(8.5, 4.0), 3.0, rule)["fit_score"] == 8.5
+    assert apply_experience_cap(row(6.0, 5.0), 5.0, rule)["fit_score"] == 6.0
+    assert apply_experience_cap(row(8.5, 5.0), 5.0, None)["fit_score"] == 8.5
+
+
 # --- vendor error classification ----------------------------------------
 
 def test_retry_hint_parses_groq_and_google_shapes():
