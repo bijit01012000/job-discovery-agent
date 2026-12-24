@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+from common import logs   # noqa: E402
 from outcomes.classify import classify          # noqa: E402
 from outcomes.match import App, match, site_label          # noqa: E402
 
@@ -167,7 +168,7 @@ def main() -> int:
                   parse(ev["received_at"]), kind, apps)
         tally[m.state] = tally.get(m.state, 0) + 1
         print(f"  {kind:<17} {m.state:<12} app={m.application_id or '-':<5} "
-              f"{(ev.get('subject') or '')[:60]}")
+              f"{'' if logs.public() else (ev.get('subject') or '')[:60]}")
         if not args.dry_run:
             db.patch("application_events", f"id=eq.{ev['id']}", {
                 "kind": kind, "match_state": m.state, "application_id": m.application_id,

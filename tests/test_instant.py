@@ -206,6 +206,35 @@ def test_telegram_comes_first_and_never_leaks_its_token():
         telegram.requests.post = real
 
 
+def test_an_unset_actions_secret_does_not_blank_the_sender():
+    """Actions passes a missing secret as "", which Resend refuses as a From."""
+    sent = []
+
+    class Reply:
+        status_code, text = 200, ""
+
+    real = email_mod.requests.post
+    email_mod.requests.post = lambda url, headers, json, timeout: sent.append(json) or Reply()
+    try:
+        with_env({**ALL, "ALERT_EMAIL_FROM": ""}, lambda: email_mod.send("s", "b", transport="resend"))
+    finally:
+        email_mod.requests.post = real
+    assert sent[0]["from"] == "onboarding@resend.dev"
+
+
+def test_public_logs_never_name_a_match():
+    import contextlib
+    import io
+    from score.run import print_table
+    row = {"fit_score": 8.0, "title": "Engineer 1", "company": "Acme", "reasoning": "3.4 years"}
+    for public in ("true", None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with_env({"GITHUB_ACTIONS": public}, lambda: (
+                print_table([row]), run_main([job(1)], env={**ALL, "GITHUB_ACTIONS": public})))
+        assert ("Engineer 1" in out.getvalue()) is (public is None)
+
+
 # --- routing in notify.run.main -------------------------------------------------
 
 def run_main(jobs, *, env=None, sent_today=0, cap=40, ntfy_fails=False, email_fails=False):

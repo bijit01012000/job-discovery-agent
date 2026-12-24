@@ -226,7 +226,9 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     subject, body = compose(collect())
-    print(f"Subject: {subject}\n\n{body}")
+    from common import logs
+    print("report built; not shown, this log is public" if logs.public()
+          else f"Subject: {subject}\n\n{body}")
     if args.dry_run:
         return 0
     from notify import email as email_channel

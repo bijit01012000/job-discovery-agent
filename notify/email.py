@@ -54,7 +54,7 @@ def send(subject: str, body: str, timeout: int = 30, *,
             headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}",
                      "Content-Type": "application/json"},
             json={
-                "from": sender or os.environ.get("ALERT_EMAIL_FROM", "onboarding@resend.dev"),
+                "from": sender or os.environ.get("ALERT_EMAIL_FROM") or "onboarding@resend.dev",
                 "to": [to_addr],
                 "subject": subject,
                 "text": body,
@@ -68,12 +68,12 @@ def send(subject: str, body: str, timeout: int = 30, *,
     if kind == "smtp":
         message = EmailMessage()
         message["Subject"] = subject
-        message["From"] = sender or os.environ.get("ALERT_EMAIL_FROM", os.environ["SMTP_USER"])
+        message["From"] = sender or os.environ.get("ALERT_EMAIL_FROM") or os.environ["SMTP_USER"]
         message["To"] = to_addr
         message.set_content(body)
 
-        host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-        port = int(os.environ.get("SMTP_PORT", "587"))
+        host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
+        port = int(os.environ.get("SMTP_PORT") or "587")
         with smtplib.SMTP(host, port, timeout=timeout) as server:
             server.starttls()
             server.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])

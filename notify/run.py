@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
+from common import logs                     # noqa: E402
 from notify import email as email_channel   # noqa: E402
 from notify import instant                  # noqa: E402
 from notify import whatsapp                 # noqa: E402
@@ -454,8 +455,9 @@ def main() -> int:
                 record(jid, "email-instant", emailed, email_error)
             if emailed or pushed.get(jid) is None:
                 sent += 1
+                what = "(one match)" if logs.public() else f"{job['fit_score']} {job['title'][:48]}"
                 print(f"  {'push ' if pushed.get(jid) is None else ''}"
-                      f"{'mail' if emailed else ''}  {job['fit_score']} {job['title'][:48]}")
+                      f"{'mail' if emailed else ''}  {what}")
             else:
                 for_email.append((job, "; ".join(x for x in (pushed.get(jid), email_error) if x)))
 

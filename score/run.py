@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
 from ingest.normalize import is_india_relevant   # noqa: E402
+from common import logs                          # noqa: E402
 from common.geo import in_preferred_location     # noqa: E402
 from score.llm import (USAGE, AllProvidersExhausted, ScoringError,  # noqa: E402
                        apply_experience_cap, apply_headcount_penalty,
@@ -113,6 +114,9 @@ def print_table(rows: list[dict]) -> None:
     """score | title | company | stated exp | matched | gaps | reasoning"""
     if not rows:
         print("  (nothing scored)")
+        return
+    if logs.public():
+        print(f"  ({len(rows)} row(s) not shown: this log is public)")
         return
     header = (f"{'score':>5}  {'title':<40}  {'company':<15}  {'exp':<8}  "
               f"{'matched':<34}  {'gaps':<28}  reasoning")
