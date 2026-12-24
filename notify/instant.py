@@ -92,8 +92,11 @@ def push(job: dict, dashboard_url: str = "") -> None:
     """One phone alert for one job, on push_channel(). Raises on failure."""
     channel = push_channel()
     if channel == "telegram":
-        telegram.send(f"{subject(job)}\n\n{format_message(job, dashboard_url)}",
-                      job.get("absolute_url") or "")
+        # The Apply button carries the posting link, so it is not repeated.
+        link = job.get("absolute_url") or ""
+        text = "\n".join(line for line in format_message(job, dashboard_url).split("\n")
+                         if not link or line not in (link, f"Apply: {link}"))
+        telegram.send(text, link)
     elif channel == "whatsapp":
         text = whatsapp.format_message(job, dashboard_url)
         if dashboard_url and job.get("absolute_url"):

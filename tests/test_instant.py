@@ -192,7 +192,8 @@ def test_telegram_comes_first_and_never_leaks_its_token():
         telegram.requests.post = lambda url, json, timeout: calls.append(json) or Reply(200)
         records, digests, pushes, mails = run_main([job(1)], env=env)
         assert (1, "telegram", True) in records and not pushes and mails == [[1]]
-        assert calls[0]["text"].startswith("[JOB 8.0] Engineer 1")
+        assert calls[0]["text"].startswith("8.0 | Engineer 1")
+        assert "https://x.invalid/1" not in calls[0]["text"], "the button has the link"
         assert calls[0]["reply_markup"]["inline_keyboard"][0][0]["url"] == "https://x.invalid/1"
         for bad in (refuse, lambda url, **kw: Reply(401, "bot 123:s3cret chat 42424242")):
             telegram.requests.post = bad
