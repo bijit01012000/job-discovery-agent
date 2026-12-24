@@ -29,6 +29,7 @@
 - {name: athenahealth,       ats: workday,    token: "athenahealth|wd1|External",                category: product, priority: 2}   # cities=12 pass=3
 - {name: ServiceNow,         ats: jobsxml,    token: careers.servicenow.com,                     category: product, priority: 2}   # india=83; left SmartRecruiters
 - {name: Apollo.io,          ats: ashby,      token: apollo,                                     category: product, priority: 2}   # cities=4 pass=2; left Greenhouse
+- {name: Sophos,             ats: ashby,      token: sophos,                                     category: product, priority: 2}   # left Lever
 - {name: Tekion,             ats: ashby,      token: tekion,                                     category: product, priority: 2}   # cities=19 pass=3
 
 - {name: Intel,              ats: workday,    token: "intel|wd1|External",                       category: product, priority: 3}   # cities=83 pass=57; mostly hardware

@@ -6,21 +6,11 @@
   token: airwallex
   category: fintech
   priority: 2
-- name: Amplitude
-  ats: ashby
-  token: amplitude
-  category: product
-  priority: 3
 - name: Apollo.io
   ats: ashby
   token: apollo
   category: product
   priority: 2
-- name: Astronomer
-  ats: ashby
-  token: astronomer
-  category: data
-  priority: 3
 - name: Atlan
   ats: ashby
   token: atlan
@@ -36,11 +26,6 @@
   token: clickhouse
   category: data
   priority: 2
-- name: Confluent
-  ats: ashby
-  token: confluent
-  category: product
-  priority: 1
 - name: ElevenLabs
   ats: ashby
   token: elevenlabs
@@ -81,11 +66,6 @@
   token: sarvam
   category: product
   priority: 1
-- name: ScienceLogic
-  ats: ashby
-  token: sciencelogic
-  category: observability
-  priority: 2
 - name: SigNoz
   ats: ashby
   token: signoz
@@ -106,6 +86,11 @@
   token: socure
   category: fintech
   priority: 3
+- name: Sophos
+  ats: ashby
+  token: sophos
+  category: product
+  priority: 2
 - name: SpotDraft
   ats: ashby
   token: spotdraft
@@ -121,16 +106,6 @@
   token: temporal
   category: devtools
   priority: 3
-- name: TRM Labs
-  ats: ashby
-  token: trm-labs
-  category: fintech
-  priority: 3
-- name: Atlassian
-  ats: atlassian
-  token: atlassian
-  category: product
-  priority: 2
 - name: Siemens
   ats: avature
   token: jobs.siemens.com/en_US/externaljobs|Bangalore
@@ -181,11 +156,6 @@
   token: cloudflare
   category: product
   priority: 2
-- name: Cockroach Labs
-  ats: greenhouse
-  token: cockroachlabs
-  category: product
-  priority: 3
 - name: Coinbase
   ats: greenhouse
   token: coinbase
@@ -201,11 +171,6 @@
   token: couchbaseinc
   category: data
   priority: 2
-- name: Cresta
-  ats: greenhouse
-  token: cresta
-  category: ai
-  priority: 3
 - name: Databricks
   ats: greenhouse
   token: databricks
@@ -216,11 +181,6 @@
   token: datadog
   category: observability
   priority: 1
-- name: Dialpad
-  ats: greenhouse
-  token: dialpad
-  category: product
-  priority: 3
 - name: DoorDash
   ats: greenhouse
   token: doordashindia
@@ -270,11 +230,6 @@
   ats: greenhouse
   token: gleanwork
   category: product
-  priority: 1
-- name: Grafana Labs
-  ats: greenhouse
-  token: grafanalabs
-  category: observability
   priority: 1
 - name: Groww
   ats: greenhouse
@@ -446,11 +401,6 @@
   token: veeamsoftware
   category: infra
   priority: 1
-- name: Vercel
-  ats: greenhouse
-  token: vercel
-  category: devtools
-  priority: 3
 - name: Wiz
   ats: greenhouse
   token: wizinc
@@ -496,11 +446,6 @@
   token: cred
   category: product
   priority: 1
-- name: Fi Money
-  ats: lever
-  token: epifi
-  category: product
-  priority: 1
 - name: Level AI
   ats: lever
   token: levelai
@@ -536,11 +481,6 @@
   token: outreach
   category: product
   priority: 3
-- name: Sophos
-  ats: lever
-  token: sophos
-  category: security
-  priority: 2
 - name: Zeta
   ats: lever
   token: zeta

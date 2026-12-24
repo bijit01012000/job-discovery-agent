@@ -11,7 +11,11 @@
 # added as a new row, and these rows keep the history of what was tried.
 
 dead_token:          # the board answers with zero postings at all
-  # 2026-12-24: 404, new address not found
+  # 2026-12-24: 404, new address not found (first three); empty board (the rest)
+  - {name: Confluent, ats: ashby, token: confluent}
+  - {name: ScienceLogic, ats: ashby, token: sciencelogic}
+  - {name: Fi Money, ats: lever, token: epifi}
+  - {name: Atlassian, ats: atlassian, token: atlassian, note: "endpoint returns []; robots.txt disallows the job detail pages. Worth rechecking"}
   - {name: Abnormal Security, ats: greenhouse, token: abnormalsecurity}
   - {name: Coursera, ats: greenhouse, token: coursera}
   - {name: Thoughtworks, ats: greenhouse, token: thoughtworks, note: "ashby/thoughtworks: 45 postings, 1 in India; consultancy"}
@@ -28,6 +32,14 @@ wrong_company:       # the token resolves to a different employer with the same 
      note: "27 postings in New Jersey, Philadelphia, Skopje -- not slice (Indian fintech)"}
 
 no_india_headcount:  # right company, live board, never an India posting
+  # 2026-12-24, first roster audit of this deployment
+  - {name: Amplitude, ats: ashby, token: amplitude, note: "50 postings, none in India"}
+  - {name: Astronomer, ats: ashby, token: astronomer, note: "19 postings, all Remote"}
+  - {name: TRM Labs, ats: ashby, token: trm-labs, note: "79 postings, none in India"}
+  - {name: Cockroach Labs, ats: greenhouse, token: cockroachlabs, note: "7 postings, none in India"}
+  - {name: Cresta, ats: greenhouse, token: cresta, note: "57 postings, none in India"}
+  - {name: Grafana Labs, ats: greenhouse, token: grafanalabs, note: "97 postings, none in India"}
+  - {name: Vercel, ats: greenhouse, token: vercel, note: "81 postings, none in India"}
   - {name: Cribl, ats: greenhouse, token: cribl, note: "66 postings, none in India"}
   - {name: Included Health, ats: lever, token: includedhealth, note: "50 postings, all US"}
   # 2026-10-16, from the daily roster audit (scripts/audit_roster.py):
@@ -42,6 +54,7 @@ moved:               # the employer left this board; the replacement is in batch
   # 2026-12-24; replacements in seeds/companies_mnc.yaml
   - {name: ServiceNow, ats: smartrecruiters, token: ServiceNow,
      note: "answers 200 with 1 posting, none in India; careers.servicenow.com has its own XML feed"}
+  - {name: Sophos, ats: lever, token: sophos, note: "empty; ashby/sophos is live"}
   - {name: Apollo.io, ats: greenhouse, token: apolloio, note: "404; apollo.io/careers links jobs.ashbyhq.com/apollo"}
   - {name: Postman, ats: greenhouse, token: postman,
      note: "2026-10-16: careers page now links postman.wd108.myworkdayjobs.com/careers (Workday)"}
