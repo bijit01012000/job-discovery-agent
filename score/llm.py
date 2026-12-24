@@ -396,7 +396,8 @@ def _attempt(provider: ChatProvider, jobs: list[dict], system: str,
 
         rows = [r for r in (normalize_entry(e, provider.cfg.model, provider.name)
                             for e in entries) if r]
-        rows = [r for r in rows if r["job_id"] in wanted]
+        # One row per job: a repeated job_id would make the upsert fail.
+        rows = list({r["job_id"]: r for r in rows if r["job_id"] in wanted}.values())
         if not rows:
             last_error = "no usable entries"
             if attempt < attempts - 1:

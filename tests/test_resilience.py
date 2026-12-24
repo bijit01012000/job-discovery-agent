@@ -186,6 +186,16 @@ def test_every_upserted_score_carries_the_provisional_flag():
     rows = json.loads(sent[0])
     assert rows[0]["provisional"] is False and rows[1]["provisional"] is True
 
+    # A job the model skipped has fewer columns; PostgREST rejects a request
+    # whose rows differ, so each request must hold one shape.
+    sent.clear()
+    store.upsert_scores([{"job_id": 1, "fit_score": 7.0, "reasoning": "x"},
+                         {"job_id": 2, "fit_score": None},
+                         {"job_id": 3, "fit_score": 6.0, "reasoning": "y"}])
+    batches = [json.loads(d) for d in sent]
+    assert all(len({tuple(sorted(r)) for r in b}) == 1 for b in batches)
+    assert sorted(r["job_id"] for b in batches for r in b) == [1, 2, 3]
+
 
 def test_a_silent_home_computer_is_reported():
     from datetime import datetime, timedelta, timezone

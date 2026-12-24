@@ -202,12 +202,21 @@ class ScoreStore:
         # carry provisional=false explicitly or the row stays provisional and
         # is re-scored forever (db/migrations/0014).
         rows = [{**r, "provisional": bool(r.get("provisional", False))} for r in rows]
-        for i in range(0, len(rows), 200):
-            resp = self.session.post(
-                f"{self.url}/rest/v1/job_scores?on_conflict=job_id",
-                data=json.dumps(rows[i:i + 200], default=str),
-                headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
-                timeout=60,
-            )
-            if resp.status_code >= 300:
-                raise RuntimeError(f"job_scores upsert {resp.status_code}: {resp.text[:400]}")
+        # PostgREST refuses a bulk insert whose rows differ in their keys, and a
+        # batch mixes shapes whenever the model skips a job: the scoring_failed
+        # row carries fewer columns. That crashed the whole run on 2026-12-24.
+        # Sent per shape rather than padded with nulls, because an upsert would
+        # write those nulls over stored values.
+        shapes: dict[tuple[str, ...], list[dict]] = {}
+        for r in rows:
+            shapes.setdefault(tuple(sorted(r)), []).append(r)
+        for group in shapes.values():
+            for i in range(0, len(group), 200):
+                resp = self.session.post(
+                    f"{self.url}/rest/v1/job_scores?on_conflict=job_id",
+                    data=json.dumps(group[i:i + 200], default=str),
+                    headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+                    timeout=60,
+                )
+                if resp.status_code >= 300:
+                    raise RuntimeError(f"job_scores upsert {resp.status_code}: {resp.text[:400]}")
