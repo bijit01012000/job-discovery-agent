@@ -26,7 +26,7 @@ import os
 import requests
 
 from notify import email as email_channel
-from notify import whatsapp
+from notify import telegram, whatsapp
 
 NTFY_SERVER = "https://ntfy.sh"
 MATCH_EMAIL_FROM = "Job Agent <onboarding@resend.dev>"
@@ -80,7 +80,9 @@ def format_message(job: dict, dashboard_url: str = "") -> str:
 # --- the push channel -------------------------------------------------------
 
 def push_channel() -> str | None:
-    """Which phone push is set up: WhatsApp (CallMeBot) first, then ntfy."""
+    """Which phone push is set up: Telegram, then WhatsApp (CallMeBot), then ntfy."""
+    if telegram.configured():
+        return "telegram"
     if whatsapp.configured():
         return "whatsapp"
     return "ntfy" if ntfy_configured() else None
@@ -88,7 +90,11 @@ def push_channel() -> str | None:
 
 def push(job: dict, dashboard_url: str = "") -> None:
     """One phone alert for one job, on push_channel(). Raises on failure."""
-    if push_channel() == "whatsapp":
+    channel = push_channel()
+    if channel == "telegram":
+        telegram.send(f"{subject(job)}\n\n{format_message(job, dashboard_url)}",
+                      job.get("absolute_url") or "")
+    elif channel == "whatsapp":
         text = whatsapp.format_message(job, dashboard_url)
         if dashboard_url and job.get("absolute_url"):
             text += f"\nApply: {job['absolute_url']}"

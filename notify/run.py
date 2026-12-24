@@ -9,7 +9,7 @@ lifetime, enforced by a lookup against `notifications` rather than by timing, so
 a delayed or repeated GitHub Actions run cannot double-send.
 
 Every match goes out at once (decided 2026-10-15, revised 2026-10-16): an
-phone push per job (WhatsApp, or ntfy.sh), and one email per run listing all of the run's matches
+phone push per job (Telegram, WhatsApp or ntfy.sh), and one email per run listing all of the run's matches
 from a non-Gmail sender, subject "[JOB 8.4] ... (+N more)" -- see
 notify/instant.py. Only jobs in the operator's city (job_scores.location_ok). Each job gets its own `notifications` row per channel, so
 dedupe stays per job. A job neither channel takes, or one over
@@ -49,7 +49,7 @@ from notify import whatsapp                 # noqa: E402
 # Channel names in `notifications`. Both instant channels go out for every job
 # (decided 2026-10-15): an ntfy push and one email from a non-Gmail sender.
 # "email" is the overflow digest, for jobs neither instant channel took.
-INSTANT_CHANNELS = ("whatsapp", "ntfy", "email-instant")
+INSTANT_CHANNELS = ("telegram", "whatsapp", "ntfy", "email-instant")
 WHATSAPP_GAP_S = 6      # CallMeBot drops messages sent back to back
 
 
@@ -425,7 +425,7 @@ def main() -> int:
             budget -= 1
         batch.append(job)
         if channel is None:
-            pushed[job["job_id"]] = "push: neither WhatsApp nor ntfy is set up"
+            pushed[job["job_id"]] = "push: no phone channel is set up"
             continue
         if channel == "whatsapp" and pushed:
             time.sleep(WHATSAPP_GAP_S)

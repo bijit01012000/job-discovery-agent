@@ -50,10 +50,12 @@ def with_env(env: dict, fn):
 ALL = {"NTFY_TOPIC": "jobagent-test", "RESEND_API_KEY": "re_test",
        "ALERT_EMAIL_TO": "me@example.invalid", "SMTP_USER": "me@example.invalid",
        "SMTP_PASS": "pw", "MATCH_EMAIL_FROM": None,
-       "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None}
+       "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None,
+       "TELEGRAM_BOT_TOKEN": None, "TELEGRAM_CHAT_ID": None}
 NOTHING = {"NTFY_TOPIC": None, "RESEND_API_KEY": None, "SMTP_USER": None,
            "SMTP_PASS": None, "ALERT_EMAIL_TO": None,
-           "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None}
+           "CALLMEBOT_PHONE": None, "CALLMEBOT_APIKEY": None,
+       "TELEGRAM_BOT_TOKEN": None, "TELEGRAM_CHAT_ID": None}
 
 
 # --- formatting ---------------------------------------------------------------
@@ -170,6 +172,38 @@ def test_whatsapp_errors_never_carry_the_number_or_key():
                 raise AssertionError("a rejected send looked successful")
     finally:
         whatsapp.requests.get = real
+
+
+def test_telegram_comes_first_and_never_leaks_its_token():
+    import requests
+    from notify import telegram
+    env = {**WHATSAPP, "TELEGRAM_BOT_TOKEN": "123:s3cret", "TELEGRAM_CHAT_ID": "42424242"}
+    calls = []
+
+    class Reply:
+        def __init__(self, code, text=""):
+            self.status_code, self.text = code, text
+
+    def refuse(url, **kw):
+        raise requests.ConnectionError(f"failed: {url}")
+
+    real = telegram.requests.post
+    try:
+        telegram.requests.post = lambda url, json, timeout: calls.append(json) or Reply(200)
+        records, digests, pushes, mails = run_main([job(1)], env=env)
+        assert (1, "telegram", True) in records and not pushes and mails == [[1]]
+        assert calls[0]["text"].startswith("[JOB 8.0] Engineer 1")
+        assert calls[0]["reply_markup"]["inline_keyboard"][0][0]["url"] == "https://x.invalid/1"
+        for bad in (refuse, lambda url, **kw: Reply(401, "bot 123:s3cret chat 42424242")):
+            telegram.requests.post = bad
+            try:
+                with_env(env, lambda: telegram.send("hi"))
+            except RuntimeError as exc:
+                assert "s3cret" not in str(exc) and "4242" not in str(exc), exc
+            else:
+                raise AssertionError("a failed send looked successful")
+    finally:
+        telegram.requests.post = real
 
 
 # --- routing in notify.run.main -------------------------------------------------
