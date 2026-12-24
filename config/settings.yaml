@@ -86,6 +86,10 @@ preferred_location:
 # batch_size and max_chars are per provider because the binding constraint is
 # tokens-per-minute, and it differs by an order of magnitude between vendors.
 # A fallback with a tighter ceiling re-chunks automatically.
+#
+# max_chars is 9000 where the budget allows. At 4000 the middle of a long posting
+# was cut, and with it the experience requirement: on 2026-12-24 two jobs asking
+# 5-8 years scored 9.0. Free tiers here count requests, not characters.
 # ---------------------------------------------------------------------------
 llm_providers:
   # Model choice measured, not assumed, on a real 5.4k-token scoring payload:
@@ -103,7 +107,7 @@ llm_providers:
     # 5 not 8: a truncated reply costs the whole batch a retry, and Gemini
     # needed more output room than 320/job to close its JSON at batch 8.
     batch_size: 5
-    max_chars: 4000
+    max_chars: 9000
     max_output_tokens_per_job: 500
     json_mode: true
     enabled: true
@@ -125,7 +129,7 @@ llm_providers:
     rpm: 10
     tpm: 250000
     batch_size: 3
-    max_chars: 4000
+    max_chars: 9000
     max_output_tokens_per_job: 1200
     json_mode: true
     enabled: true
@@ -226,13 +230,15 @@ llm_providers:
     # OpenRouter (404 "unavailable for free"); nemotron-3-ultra:free scored a
     # probe in 9.3s with valid JSON.
     priority: 5
-    model: nvidia/nemotron-3-ultra-550b-a55b:free
+    # Swapped again 2026-12-24: nemotron-3-ultra:free answers 404. This one scored
+    # the fixture in 50s; glm-5.3, gemma-4-31b and particle-1 :free were all 429.
+    model: nvidia/nemotron-3.5-super-vl:free
     base_url: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
     rpm: 15                            # free models are rate-limited hard
     tpm: 0
     batch_size: 1
-    max_chars: 4000
+    max_chars: 9000
     max_output_tokens_per_job: 2500
     json_mode: true
     enabled: true
@@ -288,7 +294,7 @@ llm_providers:
     rpm: 10
     tpm: 0
     batch_size: 5
-    max_chars: 4000
+    max_chars: 9000
     max_output_tokens_per_job: 500
     json_mode: true
     enabled: true

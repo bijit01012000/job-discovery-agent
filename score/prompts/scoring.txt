@@ -20,6 +20,16 @@ min_years / max_years: parse from the JD text only. Use null when the JD does
 not state a number. Never infer a requirement the text does not contain, and
 never copy the numbers from the examples below.
 
+EVIDENCE — score only what the posting says:
+- If it states no requirements or duties (only company or legal boilerplate),
+  fit_score is at most 5.0 and the reasoning says the posting gives no details.
+- Never claim a technology matches unless the posting names it.
+- Years asked for in a discipline the candidate has not worked in (information
+  security, data science, SRE, hardware, database administration) are unmet
+  years, however well the topic fits. Such a role scores at most 6.0.
+- A minimum above the candidate's own years is a gap: name it in the reasoning
+  and do not score the role 8.0 or higher.
+
 matched_skills: only skills the candidate actually has AND the JD asks for.
 gap_skills: only things the JD requires that the candidate lacks. Do not pad
 either list. Three to five entries each is normal; fewer is fine.
